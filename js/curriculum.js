@@ -1,0 +1,163 @@
+// 커리큘럼 메타데이터: 챕터 -> 소단원
+// status: "ready"  => data/lessons/ 에 문제 파일이 있어 바로 학습 가능
+//         "locked" => 스킬트리에 "준비 중"으로 표시, 문제 파일 없음 (추후 추가 예정)
+export const CURRICULUM = [
+  {
+    id: 1,
+    title: "Python 기초",
+    icon: "🐍",
+    status: "ready",
+    units: [
+      { id: "1.1", title: "변수와 자료형" },
+      { id: "1.2", title: "문자열 다루기" },
+      { id: "1.3", title: "리스트" },
+      { id: "1.4", title: "튜플과 집합" },
+      { id: "1.5", title: "딕셔너리" },
+      { id: "1.6", title: "조건문과 반복문" },
+      { id: "1.7", title: "List/Dict Comprehension" },
+      { id: "1.8", title: "함수 정의와 매개변수" },
+      { id: "1.9", title: "람다·제너레이터·데코레이터" },
+    ],
+  },
+  {
+    id: 2,
+    title: "Python 심화",
+    icon: "🧩",
+    status: "ready",
+    units: [
+      { id: "2.1", title: "예외 처리" },
+      { id: "2.2", title: "클래스 기초" },
+      { id: "2.3", title: "상속과 프로퍼티" },
+      { id: "2.4", title: "모듈과 패키지" },
+      { id: "2.5", title: "파일과 경로 다루기" },
+      { id: "2.6", title: "정규표현식" },
+      { id: "2.7", title: "특수 메서드(던더)" },
+    ],
+  },
+  {
+    id: 3,
+    title: "데이터 입출력",
+    icon: "📂",
+    status: "locked",
+    units: [
+      { id: "3.1", title: "CSV/JSON 다루기" },
+      { id: "3.2", title: "웹 데이터 수집 (requests/API)" },
+      { id: "3.3", title: "웹 스크래핑 기초" },
+      { id: "3.4", title: "SQLite 데이터베이스 기초" },
+    ],
+  },
+  {
+    id: 4,
+    title: "NumPy",
+    icon: "🔢",
+    status: "locked",
+    units: [
+      { id: "4.1", title: "배열 생성과 인덱싱" },
+      { id: "4.2", title: "배열 연산과 브로드캐스팅" },
+    ],
+  },
+  {
+    id: 5,
+    title: "Pandas 기초",
+    icon: "🐼",
+    status: "locked",
+    units: [
+      { id: "5.1", title: "Series와 DataFrame" },
+      { id: "5.2", title: "데이터 선택과 필터링" },
+      { id: "5.3", title: "결측치 처리" },
+      { id: "5.4", title: "데이터 병합" },
+      { id: "5.5", title: "그룹화와 집계" },
+    ],
+  },
+  {
+    id: 6,
+    title: "데이터 전처리",
+    icon: "🧪",
+    status: "locked",
+    units: [
+      { id: "6.1", title: "자료형 변환과 구간분할" },
+      { id: "6.2", title: "인코딩 (Label/One-Hot)" },
+      { id: "6.3", title: "표준화와 정규화" },
+      { id: "6.4", title: "데이터 시각화 기초" },
+    ],
+  },
+  {
+    id: 7,
+    title: "머신러닝 - 회귀",
+    icon: "📈",
+    status: "locked",
+    units: [
+      { id: "7.1", title: "선형/다중/다항 회귀" },
+      { id: "7.2", title: "로지스틱 회귀" },
+      { id: "7.3", title: "경사하강법과 손실함수" },
+      { id: "7.4", title: "릿지/라쏘 정규화" },
+    ],
+  },
+  {
+    id: 8,
+    title: "머신러닝 - 분류",
+    icon: "🌳",
+    status: "locked",
+    units: [
+      { id: "8.1", title: "KNN" },
+      { id: "8.2", title: "결정 트리" },
+      { id: "8.3", title: "나이브 베이즈 / SVM" },
+    ],
+  },
+  {
+    id: 9,
+    title: "앙상블 학습",
+    icon: "🌲",
+    status: "locked",
+    units: [
+      { id: "9.1", title: "보팅과 배깅" },
+      { id: "9.2", title: "부스팅" },
+      { id: "9.3", title: "스태킹" },
+    ],
+  },
+  {
+    id: 10,
+    title: "비지도학습",
+    icon: "🔮",
+    status: "locked",
+    units: [
+      { id: "10.1", title: "K-Means/계층적 군집화" },
+      { id: "10.2", title: "DBSCAN/GMM" },
+    ],
+  },
+  {
+    id: 11,
+    title: "모델 평가와 튜닝",
+    icon: "🎯",
+    status: "locked",
+    units: [
+      { id: "11.1", title: "Train/Test Split, 교차검증" },
+      { id: "11.2", title: "Grid Search" },
+      { id: "11.3", title: "평가지표" },
+    ],
+  },
+  {
+    id: 12,
+    title: "딥러닝 & 시계열",
+    icon: "🧠",
+    status: "locked",
+    units: [
+      { id: "12.1", title: "CNN 기초" },
+      { id: "12.2", title: "LSTM 시계열 예측" },
+    ],
+  },
+];
+
+export function findUnit(unitId) {
+  for (const ch of CURRICULUM) {
+    const u = ch.units.find((x) => x.id === unitId);
+    if (u) return { chapter: ch, unit: u };
+  }
+  return null;
+}
+
+export function allReadyUnitIds() {
+  return CURRICULUM.filter((c) => c.status === "ready").flatMap((c) =>
+    c.units.map((u) => u.id)
+  );
+}
