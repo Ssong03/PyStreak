@@ -20,10 +20,43 @@ python -m http.server 8000
 4. 안드로이드 크롬에서 위 주소로 접속 → 메뉴(⋮) → "홈 화면에 추가" (또는 자동으로 뜨는 설치 배너)
 5. 홈 화면 아이콘으로 실행하면 주소창 없이 앱처럼 열림. 첫 접속 이후에는 오프라인에서도 동작.
 
-## 진행상황 저장
+## 진행상황 저장 (계정, Firebase)
 
-모든 진행상황(XP, 스트릭, 완료 기록, 오답 노트)은 이 기기의 브라우저 localStorage에만 저장됩니다.
-서버나 계정이 없으므로 기기를 바꾸면 진행상황이 이어지지 않습니다. (통계 화면의 "진행상황 초기화"로 언제든 리셋 가능)
+이름 + 생년월일로 로그인하며, 진행상황(XP, 스트릭, 완료 기록, 오답 노트)은 Firebase Firestore에
+저장됩니다. 같은 이름으로 다른 기기에서 로그인하면 기록이 그대로 이어집니다.
+(⚠️ 비밀번호는 없습니다 - 앱 코드가 공개되어 있고 이름을 아는 사람은 그 계정의 기록을 보거나 바꿀 수
+있습니다. 개인/소규모 용도로 의도적으로 단순화한 설계입니다.)
+
+기기 로컬에는 "지금 로그인된 계정이 누구인지"만 저장되고(`localStorage`의 `pystreak_uid`), 실제
+데이터는 전부 Firestore에 있습니다. 통계 화면의 "다른 계정으로 전환"으로 로그아웃(이 기기의 로그인
+정보만 지움, 클라우드 데이터는 안전)할 수 있고, "진행상황 초기화"는 그 계정의 클라우드 기록 자체를
+지웁니다.
+
+### Firebase 프로젝트 설정하는 법 (최초 1회)
+
+1. https://console.firebase.google.com 접속, Google 계정으로 로그인
+2. "프로젝트 추가" → 이름 입력(예: PyStreak) → Google Analytics는 꺼도 무방 → 프로젝트 생성
+3. 왼쪽 메뉴에서 **Firestore Database** → "데이터베이스 만들기" → 프로덕션 모드 → 리전은 아무거나(가까운 걸로, 예: `asia-northeast3`) 선택
+4. Firestore의 **규칙(Rules)** 탭으로 이동해 아래 내용을 붙여넣고 게시(Publish):
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId} {
+         allow read: if true;
+         allow create: if request.resource.data.name is string
+                       && request.resource.data.birthdate is string;
+         allow update: if resource.data.name == request.resource.data.name
+                       && resource.data.birthdate == request.resource.data.birthdate;
+         allow delete: if false;
+       }
+     }
+   }
+   ```
+5. 프로젝트 개요(⚙️ 톱니바퀴 → 프로젝트 설정) → 아래로 스크롤 → "내 앱" → 웹 아이콘(`</>`)으로 앱 등록 (이름 아무거나) → Firebase Hosting은 체크 안 해도 됨
+6. 등록하면 `firebaseConfig` 객체(apiKey, projectId 등)가 나타남 → `js/firebaseConfig.js`의
+   `PASTE_...` 자리에 그대로 채워넣기
+7. git commit & push하면 GitHub Pages에 반영됨
 
 ## 콘텐츠 구조 (새 챕터/소단원 추가하는 법)
 

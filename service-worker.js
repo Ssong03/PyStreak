@@ -1,6 +1,6 @@
 // 오프라인 지원: 앱 셸은 설치 시 미리 캐싱하고, 나머지(특히 소단원 문제 데이터)는
 // 처음 방문할 때 자동으로 캐시에 쌓인다. 새 챕터를 추가해도 이 파일은 수정할 필요 없음.
-const CACHE_VERSION = "pystreak-v1";
+const CACHE_VERSION = "pystreak-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const APP_SHELL = [
   "./js/state.js",
   "./js/curriculum.js",
   "./js/lessonEngine.js",
+  "./js/auth.js",
+  "./js/firebaseConfig.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
@@ -34,6 +36,9 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Firebase/gstatic 등 다른 출처 요청은 그대로 네트워크로 흘려보내고, 이 앱의
+  // 정적 파일(같은 출처)만 캐싱 대상으로 삼는다.
+  if (new URL(event.request.url).origin !== location.origin) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

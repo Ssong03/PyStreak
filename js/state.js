@@ -1,5 +1,11 @@
-// 로컬 진행상황 저장 (localStorage). 서버 없음 - 이 기기에만 저장됨.
-const KEY = "pystreak_state_v1";
+// 진행상황 저장: Firestore(계정별 클라우드 저장, 기기 간 동기화).
+// 로그인 세션(uid)만 로컬에 남기고, 실제 진행 데이터는 항상 Firestore가 기준.
+import { db } from "./firebaseConfig.js";
+import {
+  doc,
+  getDoc,
+  setDoc,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 function todayStr() {
   const d = new Date();
@@ -21,26 +27,21 @@ function defaultState() {
   };
 }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
-  } catch (e) {
-    return defaultState();
-  }
+let state = defaultState();
+let currentUserId = null;
+
+// 로그인 직후 1회 호출: Firestore에서 이 사용자의 문서를 불러와 state를 채운다.
+export async function initState(uid) {
+  currentUserId = uid;
+  const snap = await getDoc(doc(db, "users", uid));
+  state = { ...defaultState(), ...(snap.exists() ? snap.data() : {}) };
 }
 
-function save(state) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch (e) {
-    // localStorage 사용 불가 (프라이빗 모드 등) - 무시하고 메모리에서만 유지
-  }
+function persist() {
+  if (!currentUserId) return;
+  // fire-and-forget: 화면은 메모리 상의 state로 즉시 갱신되고, 저장은 백그라운드에서 진행.
+  setDoc(doc(db, "users", currentUserId), state, { merge: true }).catch(() => {});
 }
-
-let state = load();
 
 export function getState() {
   return state;
@@ -63,7 +64,7 @@ export function ensureDayRollover() {
     }
   }
   state.todayXP = 0;
-  save(state);
+  persist();
 }
 
 export function recordAnswer(unitId, questionId, correct) {
@@ -86,7 +87,7 @@ export function recordAnswer(unitId, questionId, correct) {
     state.reviewQueue.splice(idx, 1);
   }
 
-  save(state);
+  persist();
   return gained;
 }
 
@@ -97,7 +98,7 @@ export function completeUnit(unitId, scorePercent) {
     lastDone: todayStr(),
     times: (prev?.times ?? 0) + 1,
   };
-  save(state);
+  persist();
 }
 
 export function isUnitCompleted(unitId) {
@@ -106,7 +107,7 @@ export function isUnitCompleted(unitId) {
 
 export function resetAll() {
   state = defaultState();
-  save(state);
+  persist();
 }
 
 export function getReviewQueue() {

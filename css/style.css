@@ -283,7 +283,8 @@ button { font-family: inherit; }
 .complete-stats { font-size: 15px; font-weight: 700; margin-bottom: 30px; line-height: 2; }
 
 /* ---------- Stats screen ---------- */
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stats-user { text-align: center; font-weight: 800; font-size: 15px; margin-bottom: 16px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .stat-card {
   background: var(--gray-bg);
   border-radius: var(--radius);
@@ -292,5 +293,46 @@ button { font-family: inherit; }
 }
 .stat-num { font-size: 26px; font-weight: 900; color: var(--green-dark); }
 .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+.btn-secondary { background: #fff; color: var(--blue); border: 2px solid var(--blue); margin-top: 20px; }
 
 .loading { text-align: center; padding: 60px 0; color: var(--text-light); font-weight: 700; }
+
+/* ---------- Auth (login/signup) ---------- */
+.auth { padding-top: 60px; text-align: center; }
+.auth-logo { font-size: 28px; font-weight: 900; margin-bottom: 6px; }
+.auth-sub { color: var(--text-light); font-size: 13px; margin: 0 0 28px 0; }
+.auth-label {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin: 16px 0 6px 0;
+}
+.auth-input {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-border);
+  font-family: inherit;
+}
+.auth-input:focus { outline: none; border-color: var(--blue); }
+.auth #login-btn,
+.auth #signup-btn { margin-top: 24px; }
+.auth-error { color: var(--red); font-size: 13px; font-weight: 700; margin-top: 12px; min-height: 1px; }
+.auth-switch { font-size: 13px; color: var(--text-light); margin-top: 24px; }
+.auth-switch a { color: var(--blue); font-weight: 700; }
+.auth-picker { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.auth-picker-title { font-size: 13px; font-weight: 700; color: var(--text-light); text-align: left; }
+.auth-picker-item {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-border);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.auth-picker-item:hover { border-color: var(--blue); }

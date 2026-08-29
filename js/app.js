@@ -1,6 +1,7 @@
 import { CURRICULUM, findUnit } from "./curriculum.js";
 import {
   getState,
+  initState,
   ensureDayRollover,
   recordAnswer,
   completeUnit,
@@ -9,6 +10,14 @@ import {
   getReviewQueue,
 } from "./state.js";
 import { renderQuestion, correctAnswerDisplay } from "./lessonEngine.js";
+import {
+  getSavedUid,
+  saveUid,
+  clearUid,
+  findUsersByName,
+  createUser,
+  formatBirthdate,
+} from "./auth.js";
 
 const root = document.getElementById("app");
 
@@ -268,10 +277,13 @@ function renderStats() {
 
   const main = el("div", "screen stats");
   main.innerHTML = `
-    <div class="stat-card"><div class="stat-num">${s.xp}</div><div class="stat-label">총 XP</div></div>
-    <div class="stat-card"><div class="stat-num">${s.streak}일</div><div class="stat-label">연속 학습</div></div>
-    <div class="stat-card"><div class="stat-num">${doneCount}/${readyUnits.length}</div><div class="stat-label">완료한 소단원 (오픈된 챕터 중)</div></div>
-    <div class="stat-card"><div class="stat-num">${totalUnits}</div><div class="stat-label">전체 소단원 (준비중 포함)</div></div>
+    ${s.name ? `<div class="stats-user">👤 ${escapeHtml(s.name)}님의 기록</div>` : ""}
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">${s.xp}</div><div class="stat-label">총 XP</div></div>
+      <div class="stat-card"><div class="stat-num">${s.streak}일</div><div class="stat-label">연속 학습</div></div>
+      <div class="stat-card"><div class="stat-num">${doneCount}/${readyUnits.length}</div><div class="stat-label">완료한 소단원 (오픈된 챕터 중)</div></div>
+      <div class="stat-card"><div class="stat-num">${totalUnits}</div><div class="stat-label">전체 소단원 (준비중 포함)</div></div>
+    </div>
   `;
   const resetBtn = el("button", "btn btn-danger", "진행상황 초기화");
   resetBtn.type = "button";
@@ -281,9 +293,134 @@ function renderStats() {
       renderStats();
     }
   });
+  const switchBtn = el("button", "btn btn-secondary", "다른 계정으로 전환");
+  switchBtn.type = "button";
+  switchBtn.addEventListener("click", () => {
+    clearUid();
+    renderLogin();
+  });
+  main.appendChild(switchBtn);
   main.appendChild(resetBtn);
   root.appendChild(main);
   root.appendChild(bottomNav("stats"));
+}
+
+async function loginAs(uid) {
+  saveUid(uid);
+  root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
+  await initState(uid);
+  if (location.hash !== "#/home") location.hash = "#/home";
+  router();
+}
+
+function renderLogin() {
+  root.innerHTML = "";
+  const main = el("div", "screen auth");
+  main.innerHTML = `
+    <div class="auth-logo">🔥 PyStreak</div>
+    <p class="auth-sub">매일 조금씩, 코드 감각을 유지하세요</p>
+    <label class="auth-label">이름을 입력하세요</label>
+    <input class="auth-input" id="login-name" placeholder="예: 이상빈" autocomplete="off" />
+    <button class="btn btn-primary" id="login-btn" type="button">로그인</button>
+    <div class="auth-error" id="login-error"></div>
+    <div class="auth-picker" id="login-picker"></div>
+    <div class="auth-switch">아이디가 없나요? <a href="javascript:void(0)" id="go-signup">회원가입 하러가기</a></div>
+  `;
+  root.appendChild(main);
+
+  const nameInput = main.querySelector("#login-name");
+  const errorEl = main.querySelector("#login-error");
+  const pickerEl = main.querySelector("#login-picker");
+  const loginBtn = main.querySelector("#login-btn");
+
+  async function doLogin() {
+    const name = nameInput.value.trim();
+    errorEl.textContent = "";
+    pickerEl.innerHTML = "";
+    if (!name) {
+      errorEl.textContent = "이름을 입력해주세요.";
+      return;
+    }
+    loginBtn.disabled = true;
+    loginBtn.textContent = "확인 중…";
+    try {
+      const matches = await findUsersByName(name);
+      if (matches.length === 0) {
+        errorEl.textContent = "해당 이름의 계정을 찾을 수 없어요. 회원가입 해주세요.";
+      } else if (matches.length === 1) {
+        await loginAs(matches[0].id);
+        return;
+      } else {
+        pickerEl.innerHTML = `<div class="auth-picker-title">동명이인이 있어요. 본인을 선택하세요.</div>`;
+        matches.forEach((m, i) => {
+          const item = el(
+            "button",
+            "auth-picker-item",
+            `${i + 1}. ${escapeHtml(m.name)} (${formatBirthdate(m.birthdate)})`
+          );
+          item.type = "button";
+          item.addEventListener("click", () => loginAs(m.id));
+          pickerEl.appendChild(item);
+        });
+      }
+    } catch (e) {
+      errorEl.textContent = "로그인 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.";
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = "로그인";
+    }
+  }
+
+  loginBtn.addEventListener("click", doLogin);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") doLogin();
+  });
+  main.querySelector("#go-signup").addEventListener("click", renderSignup);
+}
+
+function renderSignup() {
+  root.innerHTML = "";
+  const main = el("div", "screen auth");
+  main.innerHTML = `
+    <div class="auth-logo">🔥 PyStreak</div>
+    <p class="auth-sub">회원가입</p>
+    <label class="auth-label">이름</label>
+    <input class="auth-input" id="signup-name" placeholder="예: 이상빈" autocomplete="off" />
+    <label class="auth-label">생년월일</label>
+    <input class="auth-input" id="signup-birth" type="date" />
+    <button class="btn btn-primary" id="signup-btn" type="button">회원가입</button>
+    <div class="auth-error" id="signup-error"></div>
+    <div class="auth-switch">이미 계정이 있나요? <a href="javascript:void(0)" id="go-login">로그인 하러가기</a></div>
+  `;
+  root.appendChild(main);
+
+  const nameInput = main.querySelector("#signup-name");
+  const birthInput = main.querySelector("#signup-birth");
+  const errorEl = main.querySelector("#signup-error");
+  const signupBtn = main.querySelector("#signup-btn");
+
+  async function doSignup() {
+    const name = nameInput.value.trim();
+    const birthdate = birthInput.value;
+    errorEl.textContent = "";
+    if (!name || !birthdate) {
+      errorEl.textContent = "이름과 생년월일을 모두 입력해주세요.";
+      return;
+    }
+    signupBtn.disabled = true;
+    signupBtn.textContent = "가입 중…";
+    try {
+      const uid = await createUser(name, birthdate);
+      await loginAs(uid);
+    } catch (e) {
+      errorEl.textContent = "회원가입 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.";
+      signupBtn.disabled = false;
+      signupBtn.textContent = "회원가입";
+    }
+  }
+
+  signupBtn.addEventListener("click", doSignup);
+  main.querySelector("#go-login").addEventListener("click", renderLogin);
 }
 
 function router() {
@@ -295,9 +432,27 @@ function router() {
   else renderHome();
 }
 
-window.addEventListener("hashchange", router);
+async function bootstrap() {
+  const uid = getSavedUid();
+  if (!uid) {
+    renderLogin();
+    return;
+  }
+  root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
+  try {
+    await initState(uid);
+    router();
+  } catch (e) {
+    clearUid();
+    renderLogin();
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  if (getSavedUid()) router();
+});
 window.addEventListener("DOMContentLoaded", () => {
-  router();
+  bootstrap();
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   }
