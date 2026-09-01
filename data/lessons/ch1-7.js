@@ -3,30 +3,82 @@ export default {
   chapterId: 1,
   title: "List/Dict Comprehension",
   note: [
-    { type: "h", text: "for문을 한 줄로" },
     {
-      type: "p",
-      text: "[표현식 for 변수 in 반복대상 if 조건] 형태로 리스트를 한 줄에 만듭니다. 뒤에서부터 읽으면 이해하기 쉽습니다: '반복대상을 순회하면서, 조건을 만족하면, 표현식을 계산해 모은다'.",
-    },
-    {
-      type: "code",
-      code: "squares = [x**2 for x in range(5)]\nevens = [n for n in range(10) if n % 2 == 0]",
-    },
-    { type: "h", text: "딕셔너리 / 집합 컴프리헨션" },
-    {
-      type: "code",
-      code: "d = {'a': 1, 'b': 2}\nsquared = {k: v**2 for k, v in d.items()}\nunique = {n for n in [1, 2, 2, 3]}  # set, 자동 중복제거",
-    },
-    { type: "h", text: "괄호 종류에 따라 결과가 다름" },
-    {
-      type: "list",
-      items: [
-        "[ ] : 리스트 컴프리헨션",
-        "{ } : 딕셔너리(k:v) 또는 set 컴프리헨션",
-        "( ) : 제너레이터 표현식 (즉시 계산 안 하고 필요할 때 하나씩 생성)",
+      title: "리스트 컴프리헨션 기본",
+      blocks: [
+        {
+          type: "p",
+          text: "for문 여러 줄로 리스트를 채우는 대신, [표현식 for 변수 in 반복대상] 형태로 한 줄에 씁니다. 뒤에서부터 읽으면 자연스럽습니다: '반복대상을 돌면서, 표현식을 계산해 모은다'.",
+        },
+        {
+          type: "code",
+          code: "# 전통적인 방식\ncelsius = [0, 10, 20, 30]\nfahrenheit = []\nfor c in celsius:\n    fahrenheit.append(c * 9/5 + 32)\n\n# 컴프리헨션으로\nfahrenheit = [c * 9/5 + 32 for c in celsius]",
+        },
+        { type: "h", text: "조건(if) 붙이기: 필터링" },
+        {
+          type: "code",
+          code: "ages = [12, 25, 17, 34, 8, 41]\nadults = [a for a in ages if a >= 20]\nprint(adults)   # [25, 34, 41]",
+        },
+        { type: "h", text: "값 자체를 바꾸는 if-else (필터링 아님)" },
+        {
+          type: "p",
+          text: "'표현식 if 조건 else 표현식' 형태는 원소 개수는 그대로 두고 값만 조건에 따라 바꿉니다 — if만 있는 필터링과 헷갈리지 마세요.",
+        },
+        {
+          type: "code",
+          code: "temps = [-5, 12, 33, -2, 8]\nlabels = ['영하' if t < 0 else '영상' for t in temps]\nprint(labels)   # ['영하', '영상', '영상', '영하', '영상']",
+        },
       ],
     },
-    { type: "tip", text: "중첩 for는 바깥 for부터 순서대로 씁니다: [n for row in matrix for n in row]" },
+    {
+      title: "딕셔너리·집합 컴프리헨션",
+      blocks: [
+        { type: "h", text: "괄호 종류가 결과 타입을 결정" },
+        {
+          type: "list",
+          items: [
+            "[ ] → 리스트",
+            "{ 키:값 } → 딕셔너리",
+            "{ 값 } → 집합(set), 자동 중복 제거",
+            "( ) → 제너레이터 표현식 (아래 페이지에서)",
+          ],
+        },
+        {
+          type: "code",
+          code: "prices = {'사과': 1000, '바나나': 500, '포도': 3000}\ndiscounted = {name: price * 0.9 for name, price in prices.items()}\nprint(discounted)   # {'사과': 900.0, '바나나': 450.0, '포도': 2700.0}",
+        },
+        {
+          type: "code",
+          code: "words = ['apple', 'kiwi', 'apple', 'pear', 'kiwi']\nfirst_letters = {w[0] for w in words}\nprint(first_letters)   # {'a', 'k', 'p'} (집합이라 중복 없음)",
+        },
+        { type: "h", text: "중첩 for: 바깥부터 순서대로" },
+        {
+          type: "p", text: "여러 for를 쓸 땐 왼쪽부터 바깥 루프, 오른쪽으로 갈수록 안쪽 루프입니다. 2차원 리스트를 1차원으로 펼칠 때 자주 씁니다.",
+        },
+        {
+          type: "code",
+          code: "grades = [[90, 85], [77, 92], [60, 70]]\nall_grades = [g for row in grades for g in row]\nprint(all_grades)   # [90, 85, 77, 92, 60, 70]",
+        },
+      ],
+    },
+    {
+      title: "제너레이터 표현식 맛보기",
+      blocks: [
+        {
+          type: "p",
+          text: "소괄호 ( )를 쓰면 리스트를 즉시 만들지 않고, 필요할 때 값을 하나씩 꺼내주는 '제너레이터'를 만듭니다. 메모리를 아낄 수 있어 큰 데이터를 다룰 때 유용합니다 (제너레이터 함수는 1.9에서 더 자세히 다룹니다).",
+        },
+        {
+          type: "code",
+          code: "big_list = range(1_000_000)\ntotal = sum(x for x in big_list if x % 7 == 0)   # 리스트를 통째로 만들지 않고 바로 계산",
+        },
+        {
+          type: "code",
+          code: "gen = (n * 2 for n in [1, 2, 3])\nprint(type(gen))     # <class 'generator'>\nprint(list(gen))     # [2, 4, 6] — list()로 감싸야 값을 확인 가능",
+        },
+        { type: "tip", text: "sum(), max(), any(), all() 같은 함수에 컴프리헨션을 바로 넣을 때는 굳이 []나 ()를 또 감싸지 않고 표현식만 넣어도 됩니다: sum(x for x in nums)" },
+      ],
+    },
   ],
   questions: [
     {

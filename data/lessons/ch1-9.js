@@ -3,28 +3,77 @@ export default {
   chapterId: 1,
   title: "람다·제너레이터·데코레이터",
   note: [
-    { type: "h", text: "람다: 이름 없는 한 줄 함수" },
     {
-      type: "code",
-      code: "square = lambda x: x ** 2\npairs.sort(key=lambda p: p[1])  # 정렬 기준",
+      title: "람다와 map/filter",
+      blocks: [
+        {
+          type: "p",
+          text: "lambda 매개변수: 표현식 은 이름이 없는 한 줄짜리 함수입니다. def로 따로 정의하기 아까운, 한 번 쓰고 말 간단한 함수에 씁니다.",
+        },
+        {
+          type: "code",
+          code: "to_won = lambda dollar: dollar * 1350\nprint(to_won(10))   # 13500",
+        },
+        { type: "h", text: "정렬 기준(key)으로 가장 많이 씀" },
+        {
+          type: "code",
+          code: "people = [('민수', 25), ('지훈', 19), ('수아', 31)]\npeople.sort(key=lambda person: person[1])   # 나이 기준 정렬\nprint(people)   # [('지훈', 19), ('민수', 25), ('수아', 31)]",
+        },
+        { type: "h", text: "map / filter" },
+        {
+          type: "code",
+          code: "prices = [1000, 2500, 4000, 700]\ntaxed = list(map(lambda p: int(p * 1.1), prices))       # 각 원소 변환\ncheap = list(filter(lambda p: p < 2000, prices))        # 조건 통과만 남김",
+        },
+        { type: "tip", text: "요즘은 map/filter 대신 리스트 컴프리헨션(1.7)을 더 많이 쓰지만, 남의 코드를 읽을 땐 여전히 자주 보게 됩니다." },
+      ],
     },
-    { type: "h", text: "map / filter" },
     {
-      type: "code",
-      code: "nums = [1, 2, 3, 4]\ndoubled = list(map(lambda x: x * 2, nums))\nevens = list(filter(lambda x: x % 2 == 0, nums))",
+      title: "제너레이터: yield로 값을 하나씩",
+      blocks: [
+        {
+          type: "p",
+          text: "함수 안에 yield가 하나라도 있으면, 그 함수는 '제너레이터 함수'가 됩니다. 호출해도 즉시 실행되지 않고, next()를 부르거나 for문으로 돌릴 때마다 yield까지 실행되고 멈췄다가 이어서 실행됩니다.",
+        },
+        {
+          type: "code",
+          code: "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n    yield '발사!'\n\nfor step in countdown(3):\n    print(step)   # 3 2 1 발사!",
+        },
+        { type: "h", text: "왜 쓸까: 메모리 절약" },
+        {
+          type: "code",
+          code: "def read_big_file_lines(n):\n    for i in range(n):\n        yield f'{i}번째 줄 데이터'   # 한 줄씩만 메모리에 올림\n\n# list로 100만 줄을 한꺼번에 만드는 대신,\n# 필요한 순간에 한 줄씩만 만들어 메모리를 아낄 수 있음",
+        },
+        { type: "h", text: "next()로 직접 하나씩 꺼내기" },
+        {
+          type: "code",
+          code: "gen = countdown(2)\nprint(next(gen))   # 3? 아니 2! (countdown(2)라서 2부터)\nprint(next(gen))   # 1\nprint(next(gen))   # 발사!\n# 더 next()하면 StopIteration 예외 발생",
+        },
+        { type: "tip", text: "리스트는 모든 값을 메모리에 들고 있지만, 제너레이터는 '다음 값을 만드는 방법'만 기억합니다." },
+      ],
     },
-    { type: "h", text: "제너레이터: yield로 값을 하나씩" },
     {
-      type: "p",
-      text: "함수 안에 yield가 있으면 그 함수는 제너레이터가 됩니다. 리스트처럼 값을 한꺼번에 만들지 않고 필요할 때마다 하나씩 만들어 메모리를 절약합니다.",
+      title: "데코레이터: 함수를 감싸는 함수",
+      blocks: [
+        {
+          type: "p",
+          text: "데코레이터는 함수를 받아서, 그 함수에 기능을 덧붙인 새 함수를 반환하는 함수입니다. @데코레이터이름을 함수 정의 바로 위에 붙이면 자동으로 적용됩니다.",
+        },
+        {
+          type: "code",
+          code: "def timer(func):\n    def wrapper(*args, **kwargs):\n        print(f'{func.__name__} 실행 시작')\n        result = func(*args, **kwargs)\n        print(f'{func.__name__} 실행 끝')\n        return result\n    return wrapper\n\n@timer\ndef slow_task(n):\n    return sum(range(n))\n\nslow_task(1000)",
+        },
+        {
+          type: "p",
+          text: "@timer는 'slow_task = timer(slow_task)'를 줄여 쓴 문법일 뿐입니다. 이제 slow_task()를 호출하면 실제로는 timer가 반환한 wrapper가 실행되어, 원본 함수 앞뒤로 로그를 찍어줍니다.",
+        },
+        { type: "h", text: "*args, **kwargs로 아무 함수나 감싸기" },
+        {
+          type: "p",
+          text: "wrapper(*args, **kwargs)로 받아서 func(*args, **kwargs)로 그대로 전달하면, 매개변수 개수/이름이 다른 어떤 함수에도 같은 데코레이터를 재사용할 수 있습니다.",
+        },
+        { type: "tip", text: "실무에서 로그 기록, 실행 시간 측정, 권한 체크, 캐싱(functools.lru_cache) 등에 데코레이터가 널리 쓰입니다." },
+      ],
     },
-    { type: "code", code: "def counter(n):\n    for i in range(n):\n        yield i\n\nfor x in counter(3):\n    print(x)  # 0 1 2" },
-    { type: "h", text: "데코레이터: 함수를 감싸는 함수" },
-    {
-      type: "code",
-      code: "def logger(func):\n    def wrapper(*args):\n        print('호출됨:', func.__name__)\n        return func(*args)\n    return wrapper\n\n@logger\ndef add(a, b):\n    return a + b",
-    },
-    { type: "tip", text: "@logger는 add = logger(add)를 줄인 문법일 뿐입니다." },
   ],
   questions: [
     {

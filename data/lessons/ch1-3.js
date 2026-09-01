@@ -3,28 +3,79 @@ export default {
   chapterId: 1,
   title: "리스트",
   note: [
-    { type: "h", text: "리스트는 순서 있고 변경 가능" },
-    { type: "code", code: "nums = [10, 20, 30, 40]\nprint(nums[-1])    # 40 (마지막)\nprint(nums[1:3])   # [20, 30]" },
-    { type: "h", text: "자주 쓰는 메서드" },
     {
-      type: "list",
-      items: [
-        "append(x): 끝에 추가 / insert(i, x): i번째에 삽입",
-        "remove(x): 값 x를 찾아 제거 (인덱스 아님)",
-        "sort(): 제자리 정렬 / sorted(리스트): 새 리스트로 정렬",
-        "nums[::-1]: 뒤집기, nums[::2]: 2칸씩 건너뛰기",
+      title: "만들기·인덱싱·슬라이싱",
+      blocks: [
+        { type: "h", text: "리스트: 순서 있고 변경 가능(mutable)" },
+        {
+          type: "p",
+          text: "대괄호 []로 만들며, 서로 다른 자료형을 섞어 담을 수도 있습니다. 인덱스는 0부터 시작합니다.",
+        },
+        {
+          type: "code",
+          code: "prices = [1200, 3400, 2500, 900, 4100]\nprint(prices[0])     # 1200 (첫 번째)\nprint(prices[-2])    # 900  (뒤에서 두 번째)",
+        },
+        { type: "h", text: "슬라이싱" },
+        {
+          type: "code",
+          code: "prices = [1200, 3400, 2500, 900, 4100]\nprint(prices[1:4])   # [3400, 2500, 900]\nprint(prices[::2])   # [1200, 2500, 4100] (2칸씩)\nprint(prices[::-1])  # 역순",
+        },
+        { type: "tip", text: "in 함수(리스트[i:j])는 원본을 바꾸지 않고 항상 '새 리스트'를 반환합니다." },
       ],
     },
-    { type: "h", text: "참조 주의: 복사가 아니다" },
     {
-      type: "p",
-      text: "b = a는 같은 리스트를 가리키는 것이라 b를 바꾸면 a도 바뀝니다. 독립된 복사본이 필요하면 a.copy()나 a[:]를 씁니다.",
+      title: "메서드로 리스트 조작하기",
+      blocks: [
+        { type: "h", text: "추가하기" },
+        {
+          type: "code",
+          code: "cart = ['우유', '계란']\ncart.append('식빵')          # 끝에 추가 → ['우유', '계란', '식빵']\ncart.insert(0, '커피')        # 맨 앞에 삽입 → ['커피', '우유', '계란', '식빵']",
+        },
+        { type: "h", text: "제거하기 3가지 방법" },
+        {
+          type: "list",
+          items: [
+            "remove(값): 그 값을 찾아 첫 번째 것만 제거",
+            "pop(인덱스): 해당 위치의 값을 제거하면서 반환 (생략 시 마지막)",
+            "del 리스트[인덱스]: 위치로 제거 (반환값 없음)",
+          ],
+        },
+        {
+          type: "code",
+          code: "cart = ['커피', '우유', '계란', '식빵']\ncart.remove('우유')     # 값으로 제거\nlast = cart.pop()       # '식빵' 제거하고 반환\nprint(cart, last)       # ['커피', '계란'] 식빵",
+        },
+        { type: "h", text: "정렬" },
+        {
+          type: "code",
+          code: "scores = [88, 72, 95, 60]\nscores.sort()                    # 제자리 정렬 → [60, 72, 88, 95]\nscores.sort(reverse=True)        # 내림차순\ntop3 = sorted(scores)[-3:]       # 원본 안 바꾸고 새 리스트로",
+        },
+      ],
     },
     {
-      type: "code",
-      code: "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)  # [1, 2, 3, 4] — a도 바뀜!",
+      title: "참조 vs 복사, 중첩 리스트",
+      blocks: [
+        { type: "h", text: "대입은 복사가 아니라 '같은 것을 가리킴'" },
+        {
+          type: "p",
+          text: "queue2 = queue1은 새 리스트를 만드는 게 아니라 같은 리스트에 이름표를 하나 더 붙이는 것입니다. 그래서 queue2를 바꾸면 queue1도 함께 바뀝니다.",
+        },
+        {
+          type: "code",
+          code: "queue1 = ['철수', '영희']\nqueue2 = queue1\nqueue2.append('민수')\nprint(queue1)  # ['철수', '영희', '민수'] — queue1도 바뀜!",
+        },
+        { type: "h", text: "독립된 복사본 만들기" },
+        {
+          type: "code",
+          code: "queue1 = ['철수', '영희']\nqueue2 = queue1.copy()   # 또는 queue1[:]\nqueue2.append('민수')\nprint(queue1)             # ['철수', '영희'] — 이번엔 안 바뀜",
+        },
+        { type: "h", text: "리스트 안의 리스트 (2차원)" },
+        {
+          type: "code",
+          code: "grid = [[1, 2, 3], [4, 5, 6]]\nprint(grid[1][0])   # 4 (2번째 행의 1번째 값)",
+        },
+        { type: "tip", text: "len(), sum(), max(), min() 같은 내장 함수는 리스트뿐 아니라 대부분의 '반복 가능한' 자료형에 그대로 쓸 수 있습니다." },
+      ],
     },
-    { type: "tip", text: "len(), sum(), max(), min()은 리스트뿐 아니라 대부분의 반복 가능한 자료형에 쓸 수 있는 내장 함수입니다." },
   ],
   questions: [
     {

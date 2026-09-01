@@ -3,26 +3,71 @@ export default {
   chapterId: 2,
   title: "상속과 프로퍼티",
   note: [
-    { type: "h", text: "상속: 부모의 기능을 물려받기" },
     {
-      type: "code",
-      code: "class Animal:\n    def speak(self):\n        return '...'\n\nclass Dog(Animal):\n    def speak(self):     # 오버라이딩(재정의)\n        return '멍멍!'",
+      title: "상속: 부모의 기능을 물려받기",
+      blocks: [
+        {
+          type: "p",
+          text: "Employee(2.2에서 만든 직원 클래스)를 상속받아 Manager를 만들면, Employee가 가진 기능을 그대로 물려받으면서 Manager만의 기능을 추가하거나, 기존 메서드를 다르게 재정의(오버라이딩)할 수 있습니다.",
+        },
+        {
+          type: "code",
+          code: "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def describe(self):\n        return f'{self.name} (직원)'\n\nclass Manager(Employee):\n    def describe(self):        # 오버라이딩\n        return f'{self.name} (팀장)'\n\nprint(Manager('김팀장', 5000000).describe())   # 김팀장 (팀장)",
+        },
+        { type: "h", text: "super()로 부모 생성자 재사용" },
+        {
+          type: "p",
+          text: "Manager도 name, salary가 필요하니 __init__을 처음부터 다시 쓰는 대신, super().__init__(...)으로 부모의 __init__을 그대로 실행시키고 새 기능(team_size)만 추가합니다.",
+        },
+        {
+          type: "code",
+          code: "class Manager(Employee):\n    def __init__(self, name, salary, team_size):\n        super().__init__(name, salary)   # Employee.__init__ 실행\n        self.team_size = team_size\n\nm = Manager('김팀장', 5000000, 6)\nprint(m.name, m.team_size)   # 김팀장 6",
+        },
+        { type: "tip", text: "isinstance(m, Employee)는 True입니다 — Manager는 Employee의 한 종류이기 때문입니다." },
+      ],
     },
-    { type: "h", text: "super()로 부모 생성자 호출" },
     {
-      type: "code",
-      code: "class Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)  # 부모의 __init__ 실행\n        self.breed = breed",
+      title: "@property로 안전하게 속성 다루기",
+      blocks: [
+        {
+          type: "p",
+          text: "@property를 메서드에 붙이면, 괄호 없이 obj.속성명처럼 호출할 수 있습니다. '계산해서 보여주는 값'이나 '대입할 때 검증이 필요한 값'에 유용합니다.",
+        },
+        {
+          type: "code",
+          code: "class Trip:\n    def __init__(self, km):\n        self.km = km\n\n    @property\n    def miles(self):\n        return round(self.km * 0.621, 1)   # 계산된 값을 속성처럼\n\ntrip = Trip(100)\nprint(trip.miles)   # 62.1  (괄호 없이 호출!)",
+        },
+        { type: "h", text: "@속성명.setter로 대입 시 검증" },
+        {
+          type: "code",
+          code: "class Trip:\n    def __init__(self, km):\n        self._km = km\n\n    @property\n    def km(self):\n        return self._km\n\n    @km.setter\n    def km(self, value):\n        if value < 0:\n            raise ValueError('거리는 음수일 수 없어요')\n        self._km = value\n\nt = Trip(50)\nt.km = -10   # ValueError 발생!",
+        },
+        { type: "tip", text: "getter만 있고 setter가 없는 프로퍼티는 '읽기 전용'이 됩니다 — 밖에서 값을 바꾸지 못하게 막을 때 씁니다." },
+      ],
     },
-    { type: "h", text: "@property: 메서드를 속성처럼" },
     {
-      type: "p",
-      text: "@property를 붙이면 괄호 없이 p.name처럼 접근할 수 있고, @이름.setter를 추가하면 대입할 때 값 검증도 할 수 있습니다.",
+      title: "비공개 속성과 추상 메서드",
+      blocks: [
+        { type: "h", text: "밑줄 규칙" },
+        {
+          type: "list",
+          items: [
+            "_이름 (밑줄 1개): '건드리지 마세요'라는 관례일 뿐, 실제로 막지는 않음",
+            "__이름 (밑줄 2개): 네임 맹글링 적용 — 클래스 밖에서 원래 이름으로 접근 불가",
+          ],
+        },
+        {
+          type: "code",
+          code: "class Account:\n    def __init__(self, pin):\n        self.__pin = pin   # 실제로는 _Account__pin 으로 저장됨\n\nacc = Account(1234)\n# acc.__pin  # AttributeError!",
+        },
+        { type: "h", text: "자식이 반드시 구현하게 강제하기" },
+        {
+          type: "code",
+          code: "class Shape:\n    def area(self):\n        raise NotImplementedError('자식 클래스에서 구현하세요')\n\nclass Triangle(Shape):\n    def __init__(self, base, height):\n        self.base, self.height = base, height\n\n    def area(self):\n        return self.base * self.height / 2\n\nprint(Triangle(6, 4).area())   # 12.0",
+        },
+        { type: "tip", text: "Triangle이 area()를 구현하지 않은 채로 area()를 호출하면 부모의 NotImplementedError가 그대로 발생합니다." },
+      ],
     },
-    {
-      type: "code",
-      code: "class Wallet:\n    def __init__(self):\n        self._balance = 0\n\n    @property\n    def balance(self):\n        return self._balance\n\n    @balance.setter\n    def balance(self, value):\n        if value < 0:\n            raise ValueError('음수 불가')\n        self._balance = value",
-    },
-    { type: "tip", text: "이름이 __(밑줄 2개)로 시작하는 속성은 클래스 밖에서 원래 이름으로 접근할 수 없습니다(네임 맹글링)." },
   ],
   questions: [
     {

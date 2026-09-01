@@ -3,28 +3,81 @@ export default {
   chapterId: 2,
   title: "예외 처리",
   note: [
-    { type: "h", text: "try / except" },
     {
-      type: "code",
-      code: "try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    print('0으로 나눌 수 없어요')",
-    },
-    { type: "h", text: "자주 만나는 예외 타입" },
-    {
-      type: "list",
-      items: [
-        "ValueError: int('abc')처럼 값이 잘못된 형변환",
-        "TypeError: 타입이 안 맞는 연산",
-        "KeyError: 딕셔너리에 없는 key 접근",
-        "IndexError: 리스트 범위를 벗어난 접근",
+      title: "try / except 기본",
+      blocks: [
+        {
+          type: "p",
+          text: "프로그램 실행 중 오류(예외)가 나면 파이썬은 그 자리에서 즉시 멈춥니다. try 블록 안에서 예외가 발생하면, 맞는 except 블록으로 건너뛰어 계속 실행할 수 있게 해줍니다.",
+        },
+        {
+          type: "code",
+          code: "def withdraw(balance, amount):\n    try:\n        remaining = balance / amount * amount  # 그냥 예시 연산\n        return balance - amount\n    except ZeroDivisionError:\n        print('출금액은 0이 될 수 없어요')\n\nwithdraw(10000, 0)",
+        },
+        { type: "h", text: "여러 개의 except" },
+        {
+          type: "code",
+          code: "def get_item(cart, index):\n    try:\n        return cart[index]\n    except IndexError:\n        print('그 위치엔 물건이 없어요')\n    except TypeError:\n        print('인덱스는 숫자여야 해요')",
+        },
+        { type: "h", text: "예외 객체 정보 확인 (as e)" },
+        {
+          type: "code",
+          code: "try:\n    price = int('무료')\nexcept ValueError as e:\n    print('변환 실패:', e)   # 변환 실패: invalid literal for int() ...",
+        },
       ],
     },
-    { type: "h", text: "else와 finally" },
     {
-      type: "p",
-      text: "else는 예외가 없을 때만, finally는 예외 발생 여부와 상관없이 항상 실행됩니다. 파일 닫기 같은 마무리 작업에 finally를 씁니다.",
+      title: "자주 만나는 예외 타입",
+      blocks: [
+        {
+          type: "list",
+          items: [
+            "ValueError — 값 자체가 잘못됨: int('abc')",
+            "TypeError — 타입이 안 맞는 연산: '3' + 3",
+            "KeyError — 딕셔너리에 없는 key 접근",
+            "IndexError — 리스트 범위를 벗어난 인덱스",
+            "ZeroDivisionError — 0으로 나눔",
+            "AttributeError — 객체에 없는 메서드/속성 호출",
+            "FileNotFoundError — 존재하지 않는 파일 열기",
+          ],
+        },
+        {
+          type: "code",
+          code: "inventory = {'사과': 10, '배': 5}\ntry:\n    print(inventory['키위'])\nexcept KeyError as e:\n    print(f'{e} 재고가 없습니다')",
+        },
+        { type: "h", text: "여러 예외를 한 번에 처리" },
+        {
+          type: "code",
+          code: "def safe_access(data, key):\n    try:\n        return data[key]\n    except (KeyError, IndexError, TypeError):\n        return None   # 어떤 자료형이 와도 안전하게",
+        },
+        { type: "tip", text: "except: (타입 없이)처럼 모든 예외를 다 잡는 건 버그를 숨길 수 있어 실무에서는 피하고, 구체적인 예외 타입을 지정하는 게 좋습니다." },
+      ],
     },
-    { type: "code", code: "try:\n    raise ValueError('이름이 비어있습니다')\nexcept ValueError as e:\n    print('에러:', e)" },
-    { type: "tip", text: "raise로 직접 예외를 발생시키고, Exception을 상속해 나만의 예외 클래스도 만들 수 있습니다." },
+    {
+      title: "else, finally, raise",
+      blocks: [
+        { type: "h", text: "실행 순서: try → except/else → finally" },
+        {
+          type: "p",
+          text: "else는 예외가 '없었을 때만' 실행되고, finally는 예외가 나든 안 나든 항상 마지막에 실행됩니다. 파일 닫기, 연결 해제 같은 뒷정리에 finally를 씁니다.",
+        },
+        {
+          type: "code",
+          code: "def process(order_id):\n    try:\n        print(f'{order_id}번 주문 처리 중')\n    except Exception:\n        print('처리 실패')\n    else:\n        print('처리 성공')      # 예외 없을 때만\n    finally:\n        print('로그 기록 완료')  # 항상 실행",
+        },
+        { type: "h", text: "raise: 직접 예외 발생시키기" },
+        {
+          type: "code",
+          code: "def set_age(age):\n    if age < 0:\n        raise ValueError('나이는 음수가 될 수 없습니다')\n    return age\n\nset_age(-3)   # ValueError 발생",
+        },
+        { type: "h", text: "나만의 예외 클래스" },
+        {
+          type: "code",
+          code: "class OutOfStockError(Exception):\n    pass\n\ndef buy(stock, qty):\n    if qty > stock:\n        raise OutOfStockError('재고보다 많이 주문할 수 없어요')",
+        },
+        { type: "tip", text: "assert 조건, 메시지 는 개발 중 '이 조건은 반드시 참이어야 해'를 표시하는 디버깅용 문장입니다 — 거짓이면 AssertionError." },
+      ],
+    },
   ],
   questions: [
     {

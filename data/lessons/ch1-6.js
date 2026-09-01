@@ -3,26 +3,86 @@ export default {
   chapterId: 1,
   title: "조건문과 반복문",
   note: [
-    { type: "h", text: "if / elif / else" },
     {
-      type: "code",
-      code: "score = 75\nif score >= 90:\n    print('A')\nelif score >= 70:\n    print('B')\nelse:\n    print('C')",
+      title: "조건문: if / elif / else",
+      blocks: [
+        {
+          type: "code",
+          code: "temperature = 28\nif temperature >= 30:\n    print('무더위')\nelif temperature >= 23:\n    print('더움')\nelse:\n    print('선선함')",
+        },
+        {
+          type: "p",
+          text: "조건은 위에서부터 순서대로 검사되고, 처음으로 True인 블록 하나만 실행됩니다. elif는 몇 개든 이어붙일 수 있고, else는 생략 가능합니다.",
+        },
+        { type: "h", text: "비교/논리 연산자" },
+        {
+          type: "list",
+          items: [
+            "비교: ==, !=, >, <, >=, <=",
+            "and: 둘 다 참이어야 참",
+            "or: 하나만 참이어도 참",
+            "not: 참/거짓을 뒤집음",
+          ],
+        },
+        {
+          type: "code",
+          code: "age = 17\nhas_ticket = True\ncan_enter = age >= 18 or (age >= 14 and has_ticket)\nprint(can_enter)   # True",
+        },
+        { type: "tip", text: "조건문을 한 줄로 쓰는 삼항 표현식도 있습니다: label = '성인' if age >= 20 else '미성년자'" },
+      ],
     },
-    { type: "h", text: "for와 range" },
     {
-      type: "p",
-      text: "range(시작, 끝, 간격)에서 '끝' 값은 포함되지 않습니다. for문은 리스트/문자열/딕셔너리 등 반복 가능한 것이면 무엇이든 순회할 수 있습니다.",
+      title: "for 반복문과 range",
+      blocks: [
+        { type: "h", text: "range(시작, 끝, 간격)" },
+        {
+          type: "p",
+          text: "'끝' 값은 포함되지 않습니다. range(5)는 0~4, range(2, 10, 2)는 2,4,6,8을 만듭니다.",
+        },
+        {
+          type: "code",
+          code: "for day in range(1, 8):\n    print(f'{day}일차')   # 1일차 ~ 7일차",
+        },
+        { type: "h", text: "리스트/문자열/딕셔너리도 순회 가능" },
+        {
+          type: "code",
+          code: "team = ['도윤', '서연', '하준']\nfor member in team:\n    print(member)",
+        },
+        { type: "h", text: "enumerate: 인덱스가 필요할 때" },
+        {
+          type: "code",
+          code: "team = ['도윤', '서연', '하준']\nfor rank, member in enumerate(team, start=1):\n    print(f'{rank}등: {member}')   # 1등: 도윤 ...",
+        },
+        { type: "h", text: "zip: 여러 리스트를 짝지어 순회" },
+        {
+          type: "code",
+          code: "names = ['도윤', '서연']\nscores = [88, 95]\nfor name, score in zip(names, scores):\n    print(name, score)",
+        },
+        { type: "tip", text: "enumerate(리스트, start=1)처럼 시작 번호를 지정할 수 있습니다 (기본값은 0)." },
+      ],
     },
     {
-      type: "code",
-      code: "for i, fruit in enumerate(['apple', 'banana']):\n    print(i, fruit)   # 인덱스와 값을 동시에\n\nfor a, b in zip([1, 2], ['x', 'y']):\n    print(a, b)       # 여러 리스트를 짝지어 순회",
+      title: "while, break, continue",
+      blocks: [
+        { type: "h", text: "while: 조건이 참인 동안 반복" },
+        {
+          type: "code",
+          code: "balance = 10000\nwhile balance > 0:\n    balance -= 3000\nprint(balance)   # -2000 (0 이하가 될 때까지)",
+        },
+        { type: "p", text: "for는 '몇 번 반복할지 아는' 경우에, while은 '조건이 언제 끝날지 모르는' 경우(사용자 입력, 목표 달성 등)에 주로 씁니다." },
+        { type: "h", text: "break: 즉시 종료" },
+        {
+          type: "code",
+          code: "nums = [4, 7, 2, 9, 5]\nfor n in nums:\n    if n > 8:\n        print('8보다 큰 값 발견:', n)\n        break   # 찾자마자 반복 중단",
+        },
+        { type: "h", text: "continue: 이번만 건너뛰기" },
+        {
+          type: "code",
+          code: "for n in range(1, 11):\n    if n % 3 != 0:\n        continue        # 3의 배수가 아니면 건너뜀\n    print(n)             # 3 6 9",
+        },
+        { type: "tip", text: "무한 루프 while True: 안에 break를 조건부로 넣는 패턴도 흔합니다 — 'break가 없으면 무한히 돈다'는 점을 기억하세요." },
+      ],
     },
-    { type: "h", text: "break / continue" },
-    {
-      type: "list",
-      items: ["break: 반복문을 즉시 종료", "continue: 이번 반복만 건너뛰고 다음으로", "while: 조건이 참인 동안 반복"],
-    },
-    { type: "tip", text: "enumerate()와 zip()은 실무 코드에서 정말 자주 쓰이는 패턴이니 꼭 익혀두세요." },
   ],
   questions: [
     {

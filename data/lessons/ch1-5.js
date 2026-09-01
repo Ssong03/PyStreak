@@ -3,27 +3,77 @@ export default {
   chapterId: 1,
   title: "딕셔너리",
   note: [
-    { type: "h", text: "key-value 쌍의 자료형" },
-    { type: "code", code: "person = {'name': '민수', 'age': 25}\nprint(person['name'])   # 민수" },
-    { type: "h", text: "안전하게 값 꺼내기: get()" },
     {
-      type: "p",
-      text: "없는 key를 person['x']처럼 대괄호로 접근하면 KeyError가 납니다. get(key, 기본값)을 쓰면 오류 없이 기본값을 받을 수 있습니다.",
-    },
-    {
-      type: "code",
-      code: "counts = {}\nfor word in ['a', 'b', 'a']:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)  # {'a': 2, 'b': 1}",
-    },
-    { type: "h", text: "순회" },
-    {
-      type: "list",
-      items: [
-        "d.keys(): key만 / d.values(): value만",
-        "d.items(): (key, value) 쌍으로 for k, v in d.items():",
-        "update(): 다른 딕셔너리 내용을 병합(겹치면 덮어씀)",
+      title: "key-value 기본기",
+      blocks: [
+        {
+          type: "p",
+          text: "딕셔너리는 'key: value' 쌍들의 모음입니다. 리스트가 '순서(인덱스)'로 값을 찾는다면, 딕셔너리는 '이름(key)'으로 값을 찾습니다.",
+        },
+        {
+          type: "code",
+          code: "menu = {'아메리카노': 4000, '라떼': 4500, '콜드브루': 5000}\nprint(menu['라떼'])       # 4500",
+        },
+        { type: "h", text: "추가 / 수정 / 삭제" },
+        {
+          type: "code",
+          code: "menu['에스프레소'] = 3500   # 없던 key면 추가\nmenu['라떼'] = 4800          # 있던 key면 값 수정\ndel menu['콜드브루']         # 삭제",
+        },
+        { type: "h", text: "key로 못 쓰는 것" },
+        { type: "p", text: "key는 불변(hashable) 값이어야 합니다 — 문자열, 숫자, 튜플은 가능하지만 리스트는 key가 될 수 없습니다(TypeError)." },
+        { type: "tip", text: "'커피' in menu 로 특정 key가 딕셔너리에 있는지 True/False로 확인할 수 있습니다." },
       ],
     },
-    { type: "tip", text: "딕셔너리의 key는 튜플처럼 불변(hashable)이어야 합니다 — 리스트는 key가 될 수 없습니다." },
+    {
+      title: "안전하게 값 다루기",
+      blocks: [
+        { type: "h", text: "get()으로 KeyError 피하기" },
+        {
+          type: "p",
+          text: "없는 key를 menu['녹차']처럼 대괄호로 접근하면 KeyError가 발생합니다. get(key, 기본값)을 쓰면 오류 대신 기본값을 돌려받습니다.",
+        },
+        {
+          type: "code",
+          code: "menu = {'아메리카노': 4000}\nprint(menu.get('녹차'))         # None (오류 안 남)\nprint(menu.get('녹차', 0))      # 0 (기본값 지정)",
+        },
+        { type: "h", text: "실전 패턴: 개수 세기" },
+        {
+          type: "p",
+          text: "get(key, 0) + 1은 '없으면 0에서 시작해서 1 더하기'라는 뜻으로, 빈도수를 셀 때 정말 많이 쓰는 패턴입니다.",
+        },
+        {
+          type: "code",
+          code: "orders = ['라떼', '아메리카노', '라떼', '라떼', '콜드브루']\ncount = {}\nfor drink in orders:\n    count[drink] = count.get(drink, 0) + 1\nprint(count)   # {'라떼': 3, '아메리카노': 1, '콜드브루': 1}",
+        },
+        { type: "h", text: "setdefault(): 없을 때만 채우기" },
+        {
+          type: "code",
+          code: "groups = {}\ngroups.setdefault('A반', []).append('민수')\ngroups.setdefault('A반', []).append('지훈')\nprint(groups)   # {'A반': ['민수', '지훈']}",
+        },
+      ],
+    },
+    {
+      title: "순회와 병합",
+      blocks: [
+        { type: "h", text: "딕셔너리 순회 3가지" },
+        {
+          type: "code",
+          code: "menu = {'라떼': 4500, '콜드브루': 5000}\nfor name in menu:                  # key만 (기본)\n    print(name)\nfor price in menu.values():        # value만\n    print(price)\nfor name, price in menu.items():   # 둘 다\n    print(name, price)",
+        },
+        { type: "h", text: "update()로 병합" },
+        {
+          type: "code",
+          code: "spring_menu = {'라떼': 4500, '아메리카노': 4000}\nnew_items = {'딸기라떼': 5500, '아메리카노': 4200}\nspring_menu.update(new_items)\nprint(spring_menu)  # {'라떼': 4500, '아메리카노': 4200, '딸기라떼': 5500}",
+        },
+        { type: "p", text: "겹치는 key(아메리카노)는 나중 값(4200)으로 덮어써지고, 없던 key(딸기라떼)는 새로 추가됩니다." },
+        { type: "h", text: "딕셔너리 안에 딕셔너리" },
+        {
+          type: "code",
+          code: "users = {\n    'u1': {'name': '민수', 'age': 25},\n    'u2': {'name': '지훈', 'age': 30},\n}\nprint(users['u1']['name'])   # 민수",
+        },
+        { type: "tip", text: "sum(딕셔너리.values())로 모든 값의 합을, len(딕셔너리)로 key의 개수를 구할 수 있습니다." },
+      ],
+    },
   ],
   questions: [
     {

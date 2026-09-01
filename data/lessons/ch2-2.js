@@ -3,22 +3,68 @@ export default {
   chapterId: 2,
   title: "클래스 기초",
   note: [
-    { type: "h", text: "클래스 = 객체를 찍어내는 틀" },
     {
-      type: "code",
-      code: "class Dog:\n    def __init__(self, name):\n        self.name = name  # 인스턴스 변수\n\n    def bark(self):\n        return f'{self.name}: 멍멍!'\n\nd = Dog('바둑이')\nprint(d.bark())",
+      title: "클래스 = 객체를 찍어내는 틀",
+      blocks: [
+        {
+          type: "p",
+          text: "클래스는 '설계도', 인스턴스(객체)는 그 설계도로 실제로 찍어낸 물건입니다. 게임 캐릭터를 예로 들면 'Player 클래스'는 설계도이고, player1 = Player('용사')는 실제 캐릭터 하나입니다.",
+        },
+        {
+          type: "code",
+          code: "class Player:\n    def __init__(self, nickname, hp=100):\n        self.nickname = nickname   # 인스턴스 변수\n        self.hp = hp\n\n    def take_damage(self, amount):\n        self.hp -= amount\n        return self.hp\n\nplayer1 = Player('용사')\nprint(player1.take_damage(30))   # 70",
+        },
+        { type: "h", text: "self는 '이 메서드를 호출한 인스턴스 자신'" },
+        {
+          type: "p",
+          text: "player1.take_damage(30)을 호출하면, 파이썬은 내부적으로 Player.take_damage(player1, 30)처럼 첫 자리에 자기 자신을 자동으로 넣어줍니다. 그래서 메서드 정의에는 항상 self를 첫 매개변수로 적습니다.",
+        },
+        {
+          type: "code",
+          code: "player2 = Player('마법사', hp=80)\nprint(player1.nickname, player1.hp)   # 용사 70 (각자 독립적)\nprint(player2.nickname, player2.hp)   # 마법사 80",
+        },
+      ],
     },
-    { type: "h", text: "self는 '나 자신'" },
     {
-      type: "p",
-      text: "메서드의 첫 매개변수 self는 호출한 인스턴스 자신을 가리킵니다. d.bark()는 내부적으로 Dog.bark(d)처럼 동작합니다.",
+      title: "인스턴스 변수 vs 클래스 변수",
+      blocks: [
+        {
+          type: "p",
+          text: "인스턴스 변수(self.xxx)는 객체마다 따로 가지는 값이고, 클래스 변수는 그 클래스로 만든 '모든' 인스턴스가 공유하는 값입니다.",
+        },
+        {
+          type: "code",
+          code: "class Player:\n    max_level = 99          # 클래스 변수: 모두 공유\n\n    def __init__(self, nickname):\n        self.nickname = nickname\n        self.level = 1       # 인스턴스 변수: 각자 따로\n\np1, p2 = Player('용사'), Player('마법사')\nprint(p1.max_level, p2.max_level)   # 99 99 (같은 값 공유)\np1.level = 5\nprint(p1.level, p2.level)           # 5 1 (서로 독립적)",
+        },
+        { type: "h", text: "클래스 변수가 가변 객체면 위험" },
+        {
+          type: "code",
+          code: "class Party:\n    members = []   # 위험한 클래스 변수 (모두가 같은 리스트를 공유)\n\n    def add(self, name):\n        self.members.append(name)\n\nparty_a = Party()\nparty_b = Party()\nparty_a.add('용사')\nprint(party_b.members)   # ['용사'] — party_b인데 party_a가 추가한 게 보임!",
+        },
+        { type: "tip", text: "리스트/딕셔너리가 필요한 값은 클래스 변수가 아니라 __init__ 안에서 self.members = [] 처럼 인스턴스 변수로 만들어야 안전합니다." },
+      ],
     },
-    { type: "h", text: "인스턴스 변수 vs 클래스 변수" },
     {
-      type: "code",
-      code: "class Circle:\n    pi = 3.14         # 클래스 변수: 모든 인스턴스가 공유\n\n    def __init__(self, r):\n        self.r = r    # 인스턴스 변수: 각자 따로 가짐",
+      title: "메서드와 정보 은닉 살짝",
+      blocks: [
+        { type: "h", text: "인스턴스 변수를 활용하는 메서드" },
+        {
+          type: "code",
+          code: "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def give_raise(self, percent):\n        self.salary *= (1 + percent / 100)\n        return round(self.salary)\n\nemp = Employee('김사원', 3000000)\nprint(emp.give_raise(10))   # 3300000",
+        },
+        { type: "h", text: "__init__은 '생성자'" },
+        {
+          type: "p",
+          text: "Employee('김사원', 3000000)처럼 클래스를 호출하면 파이썬이 자동으로 새 객체를 만들고 __init__을 실행해 초기값을 채웁니다. 직접 __init__을 호출하는 일은 없습니다.",
+        },
+        { type: "h", text: "메서드가 많아지면" },
+        {
+          type: "p",
+          text: "관련된 데이터(name, salary)와 그 데이터를 다루는 함수(give_raise)를 하나로 묶어두면, 함수를 여기저기 따로 관리하는 것보다 코드가 훨씬 정리됩니다 — 이것이 객체지향의 핵심 동기입니다.",
+        },
+        { type: "tip", text: "print(emp) 처럼 객체를 그냥 출력하면 <__main__.Employee object at 0x...> 형태가 나옵니다 — 보기 좋게 하려면 __str__을 정의해야 합니다 (2.7에서 다룸)." },
+      ],
     },
-    { type: "tip", text: "클래스 변수로 리스트/딕셔너리 같은 가변 객체를 두면 모든 인스턴스가 그 하나를 공유하니 주의하세요." },
   ],
   questions: [
     {

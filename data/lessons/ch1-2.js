@@ -3,33 +3,93 @@ export default {
   chapterId: 1,
   title: "문자열 다루기",
   note: [
-    { type: "h", text: "문자열은 불변(immutable)" },
     {
-      type: "p",
-      text: "문자열은 인덱싱/슬라이싱으로 읽을 수 있지만 s[0] = 'H' 처럼 직접 수정할 수는 없습니다. 메서드는 항상 '새 문자열'을 반환합니다.",
-    },
-    { type: "code", code: "s = 'Hello, Python'\nprint(s[7:])      # 'Python'\nprint(s[::-1])    # 뒤집기" },
-    { type: "h", text: "자주 쓰는 메서드" },
-    {
-      type: "list",
-      items: [
-        "split(구분자) / '구분자'.join(리스트): 나누기 / 합치기",
-        "strip(): 양 끝 공백 제거",
-        "upper() / lower(): 대소문자 변환",
-        "replace(old, new): 치환",
-        "in: 부분 문자열 포함 여부 ('py' in 'python')",
+      title: "인덱싱과 슬라이싱",
+      blocks: [
+        { type: "h", text: "문자열은 불변(immutable)" },
+        {
+          type: "p",
+          text: "문자열은 문자 하나하나에 인덱스로 접근할 수 있지만, greeting[0] = 'H' 처럼 직접 바꿀 수는 없습니다(오류 발생). 문자열을 다루는 모든 메서드는 원본을 바꾸지 않고 '새 문자열'을 만들어 반환합니다.",
+        },
+        {
+          type: "code",
+          code: "greeting = 'Nice to meet you'\nprint(greeting[0])     # 'N'\nprint(greeting[-1])    # 'u' (뒤에서 첫 번째)",
+        },
+        { type: "h", text: "슬라이싱 [시작:끝:간격]" },
+        {
+          type: "code",
+          code: "greeting = 'Nice to meet you'\nprint(greeting[5:7])    # 'to'\nprint(greeting[:4])     # 'Nice' (처음부터)\nprint(greeting[::-1])   # 'uoy teem ot ecin'",
+        },
+        {
+          type: "list",
+          items: [
+            "greeting[a:b] → 인덱스 a부터 b-1까지 ('끝' 값은 포함 안 됨)",
+            "greeting[:n] → 처음부터 n-1까지",
+            "greeting[n:] → n부터 끝까지",
+            "greeting[::-1] → 문자열 뒤집기 (자주 쓰는 관용구)",
+          ],
+        },
+        { type: "tip", text: "len(문자열)로 길이를 구하고, 'a' in 문자열로 특정 글자/부분 문자열이 포함되는지 확인할 수 있습니다." },
       ],
     },
-    { type: "h", text: "f-string" },
     {
-      type: "p",
-      text: "f'{}' 안에 변수나 표현식을 그대로 넣어 문자열을 만듭니다. 실무에서 가장 많이 쓰는 포맷팅 방식입니다.",
+      title: "문자열 메서드 총정리",
+      blocks: [
+        { type: "h", text: "나누기 / 합치기" },
+        {
+          type: "code",
+          code: "tags = 'python, data, ai'.split(', ')\nprint(tags)               # ['python', 'data', 'ai']\nprint('-'.join(tags))     # 'python-data-ai'",
+        },
+        { type: "h", text: "공백/대소문자/치환" },
+        {
+          type: "list",
+          items: [
+            "strip(): 양 끝 공백 제거 (lstrip/rstrip은 한쪽만)",
+            "upper() / lower(): 대문자 / 소문자 변환",
+            "replace(old, new): old를 new로 모두 치환",
+            "startswith(x) / endswith(x): 특정 문자열로 시작/끝나는지",
+          ],
+        },
+        {
+          type: "code",
+          code: "raw = '   Report_Final.CSV  '\nclean = raw.strip().lower()\nprint(clean)                        # 'report_final.csv'\nprint(clean.endswith('.csv'))       # True",
+        },
+        { type: "h", text: "찾기와 세기" },
+        {
+          type: "code",
+          code: "sentence = 'to be or not to be'\nprint(sentence.count('be'))    # 2\nprint(sentence.find('not'))    # 9 (시작 인덱스, 없으면 -1)",
+        },
+      ],
     },
     {
-      type: "code",
-      code: "name = '민수'\nscore = 87.456\nprint(f'{name}: {score:.1f}점')  # 민수: 87.5점",
+      title: "f-string과 format()",
+      blocks: [
+        { type: "h", text: "f-string: 가장 많이 쓰는 방식" },
+        {
+          type: "p",
+          text: "문자열 앞에 f를 붙이고 중괄호 {} 안에 변수나 표현식을 그대로 쓰면 값으로 치환됩니다. 계산식도 바로 넣을 수 있습니다.",
+        },
+        {
+          type: "code",
+          code: "product = '노트북'\nprice = 1234567\nqty = 2\nprint(f'{product} {qty}개 = {price * qty:,}원')\n# 노트북 2개 = 2469134원",
+        },
+        { type: "h", text: "자주 쓰는 포맷 지정자" },
+        {
+          type: "list",
+          items: [
+            ":.2f → 소수점 둘째 자리까지",
+            ":, → 천 단위 콤마",
+            ":>10 / :<10 → 오른쪽/왼쪽 정렬(10칸)",
+            ":.1% → 퍼센트로 표시 (0.873 → 87.3%)",
+          ],
+        },
+        {
+          type: "code",
+          code: "rate = 0.873\nprint(f'달성률: {rate:.1%}')   # 달성률: 87.3%",
+        },
+        { type: "tip", text: "예전 방식인 'A는 {}'.format(값)나 %d 방식 코드도 종종 보이지만, 새 코드는 f-string을 쓰는 게 표준입니다." },
+      ],
     },
-    { type: "tip", text: ":.1f 처럼 콜론 뒤에 포맷 지정자를 붙이면 소수점 자리수를 조절할 수 있습니다." },
   ],
   questions: [
     {

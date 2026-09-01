@@ -3,27 +3,74 @@ export default {
   chapterId: 1,
   title: "함수 정의와 매개변수",
   note: [
-    { type: "h", text: "기본 형태" },
-    { type: "code", code: "def greet(name):\n    return f'안녕, {name}!'\n\nprint(greet('민수'))" },
-    { type: "h", text: "매개변수 종류" },
     {
-      type: "list",
-      items: [
-        "기본값: def add(a, b=10) — 인자를 생략하면 10 사용",
-        "키워드 인자: info(age=25, name='민수') — 순서 상관없이 이름으로 전달",
-        "*args: 개수 정해지지 않은 인자들을 튜플로 받음",
-        "**kwargs: 개수 정해지지 않은 키워드 인자들을 딕셔너리로 받음",
+      title: "함수 정의 기본",
+      blocks: [
+        {
+          type: "code",
+          code: "def calc_bmi(weight, height):\n    return weight / (height ** 2)\n\nprint(calc_bmi(65, 1.7))   # 22.49...",
+        },
+        {
+          type: "p",
+          text: "def 함수이름(매개변수): 로 정의하고, return으로 값을 돌려줍니다. 함수는 '입력(매개변수)을 받아 출력(반환값)을 내는 상자'라고 생각하면 됩니다.",
+        },
+        { type: "h", text: "return이 없으면 None" },
+        {
+          type: "code",
+          code: "def log(msg):\n    print(f'[LOG] {msg}')   # return 없음\n\nresult = log('시작')      # 화면엔 [LOG] 시작 출력\nprint(result)             # None",
+        },
+        { type: "h", text: "return을 만나면 즉시 종료" },
+        {
+          type: "code",
+          code: "def get_grade(score):\n    if score >= 90:\n        return 'A'\n    if score >= 80:\n        return 'B'\n    return 'C'   # 위 조건 다 아니면 여기",
+        },
+        { type: "tip", text: "함수 이름 바로 아래 문자열(docstring)로 함수 설명을 적어두는 관례가 있습니다: def f(): '''설명'''" },
       ],
     },
-    { type: "code", code: "def total(*nums):\n    return sum(nums)\n\nprint(total(1, 2, 3, 4))  # 10" },
-    { type: "h", text: "return이 없으면 None" },
     {
-      type: "p",
-      text: "함수 안에 return이 없으면 파이썬은 자동으로 None을 반환합니다. 값을 돌려주려면 반드시 return을 써야 합니다.",
+      title: "매개변수 종류 총정리",
+      blocks: [
+        { type: "h", text: "기본값 매개변수" },
+        {
+          type: "code",
+          code: "def make_coffee(size='medium', shots=1):\n    return f'{size} 사이즈, 샷 {shots}개'\n\nprint(make_coffee())              # medium 사이즈, 샷 1개\nprint(make_coffee(shots=3))       # size는 그대로, shots만 변경",
+        },
+        { type: "h", text: "키워드 인자: 순서 상관없이 이름으로" },
+        {
+          type: "code",
+          code: "def register(name, age, city):\n    print(f'{name}({age}) - {city}')\n\nregister(city='부산', name='하은', age=29)   # 순서 달라도 OK",
+        },
+        { type: "h", text: "*args — 개수 모를 때 (튜플로 받음)" },
+        {
+          type: "code",
+          code: "def average(*numbers):\n    return sum(numbers) / len(numbers)\n\nprint(average(4, 8, 15, 16))   # 인자를 몇 개 넣어도 동작",
+        },
+        { type: "h", text: "**kwargs — 이름 모를 키워드 인자 (딕셔너리로 받음)" },
+        {
+          type: "code",
+          code: "def build_profile(**info):\n    for key, value in info.items():\n        print(f'{key}: {value}')\n\nbuild_profile(nickname='코딩왕', level=5)",
+        },
+        { type: "tip", text: "인자 순서는 관례상 '일반 매개변수 → *args → 기본값 매개변수 → **kwargs' 순으로 둡니다." },
+      ],
     },
     {
-      type: "tip",
-      text: "함수의 기본값으로 리스트([])나 딕셔너리({}) 같은 가변 객체를 쓰면 호출마다 공유되는 함정이 있습니다 — 주의하세요.",
+      title: "함정: 가변 기본값",
+      blocks: [
+        {
+          type: "p",
+          text: "함수의 기본값은 함수가 '정의될 때' 딱 한 번만 만들어집니다. 리스트나 딕셔너리처럼 가변 객체를 기본값으로 쓰면, 호출할 때마다 새로 만들어지는 게 아니라 계속 같은 객체를 재사용하게 됩니다.",
+        },
+        {
+          type: "code",
+          code: "def add_log(entry, history=[]):   # 위험한 패턴!\n    history.append(entry)\n    return history\n\nprint(add_log('로그인'))   # ['로그인']\nprint(add_log('구매'))     # ['로그인', '구매'] — 새 리스트가 아니라 이어짐!",
+        },
+        { type: "h", text: "올바른 패턴: None을 기본값으로" },
+        {
+          type: "code",
+          code: "def add_log(entry, history=None):\n    if history is None:\n        history = []   # 호출마다 새로 생성\n    history.append(entry)\n    return history",
+        },
+        { type: "tip", text: "'기본값으로 []나 {}를 직접 쓰면 안 된다'는 이 함정은 파이썬 면접/코드리뷰에서 정말 자주 나오는 포인트입니다." },
+      ],
     },
   ],
   questions: [

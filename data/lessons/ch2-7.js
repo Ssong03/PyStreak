@@ -3,27 +3,75 @@ export default {
   chapterId: 2,
   title: "특수 메서드(던더)",
   note: [
-    { type: "h", text: "__로 시작하고 끝나는 이름 = 던더 메서드" },
     {
-      type: "p",
-      text: "print(), len(), +, == 같은 파이썬 기본 동작은 사실 던더(dunder) 메서드 호출로 이루어집니다. 클래스에 이걸 정의하면 내 객체도 파이썬 기본 문법처럼 다룰 수 있습니다.",
-    },
-    {
-      type: "list",
-      items: [
-        "__init__: 생성자 (객체를 만들 때 자동 호출)",
-        "__str__: print(obj)일 때 보여줄 문자열",
-        "__eq__: obj1 == obj2 비교",
-        "__len__: len(obj)",
-        "__getitem__: obj[i]",
-        "__add__: obj1 + obj2",
+      title: "던더 메서드란?",
+      blocks: [
+        {
+          type: "p",
+          text: "print(), len(), +, == 같은 파이썬의 기본 동작은 사실 뒤에서 __로 시작하고 끝나는 '던더(dunder, double underscore) 메서드' 호출로 이루어집니다. 클래스에 이걸 정의해두면, 내가 만든 객체도 파이썬 내장 타입처럼 자연스럽게 동작합니다.",
+        },
+        {
+          type: "code",
+          code: "class Fraction:\n    def __init__(self, num, den):\n        self.num = num   # 분자\n        self.den = den   # 분모\n\nf = Fraction(1, 2)\nprint(f)   # <__main__.Fraction object at 0x...> — 아직 안 예쁨",
+        },
+        { type: "h", text: "__str__: print()로 예쁘게 보이기" },
+        {
+          type: "code",
+          code: "class Fraction:\n    def __init__(self, num, den):\n        self.num, self.den = num, den\n\n    def __str__(self):\n        return f'{self.num}/{self.den}'\n\nprint(Fraction(1, 2))   # 1/2",
+        },
+        { type: "tip", text: "__repr__은 리스트 안에 담긴 객체를 표현할 때(print([obj1, obj2]))처럼 '개발자가 보는 표현'에 쓰입니다 — __str__이 없으면 이게 대신 쓰입니다." },
       ],
     },
     {
-      type: "code",
-      code: "class Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __str__(self):\n        return f'Vector({self.x}, {self.y})'\n\nprint(Vector(1, 2) + Vector(3, 4))  # Vector(4, 6)",
+      title: "비교와 연산자 오버로딩",
+      blocks: [
+        { type: "h", text: "__eq__: == 비교 재정의" },
+        {
+          type: "p",
+          text: "기본적으로 == 는 서로 다른 객체면 무조건 False입니다. '값이 같으면 같다고 보고 싶다'면 __eq__를 직접 정의해야 합니다.",
+        },
+        {
+          type: "code",
+          code: "class Fraction:\n    def __init__(self, num, den):\n        self.num, self.den = num, den\n\n    def __eq__(self, other):\n        return self.num * other.den == other.num * self.den\n\nprint(Fraction(1, 2) == Fraction(2, 4))   # True (값은 같음)",
+        },
+        { type: "h", text: "__add__: + 연산자 재정의" },
+        {
+          type: "code",
+          code: "class Fraction:\n    def __init__(self, num, den):\n        self.num, self.den = num, den\n\n    def __add__(self, other):\n        return Fraction(self.num * other.den + other.num * self.den, self.den * other.den)\n\n    def __str__(self):\n        return f'{self.num}/{self.den}'\n\nprint(Fraction(1, 2) + Fraction(1, 3))   # 5/6",
+        },
+        { type: "h", text: "__lt__: 정렬 가능하게(<)" },
+        {
+          type: "code",
+          code: "class Fraction:\n    def __lt__(self, other):\n        return self.num / self.den < other.num / other.den\n\n# __lt__를 정의해두면 sort(), sorted() 가 자동으로 이걸 사용해 정렬함",
+        },
+      ],
     },
-    { type: "tip", text: "__repr__은 리스트 안에 담긴 객체를 출력할 때(print([obj]))처럼 '개발자용' 표현에 쓰입니다." },
+    {
+      title: "컨테이너처럼 동작하기",
+      blocks: [
+        { type: "h", text: "__len__: len(obj)" },
+        {
+          type: "code",
+          code: "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n\n    def __len__(self):\n        return len(self.songs)\n\np = Playlist(['A', 'B', 'C'])\nprint(len(p))   # 3",
+        },
+        { type: "h", text: "__getitem__: obj[i]" },
+        {
+          type: "code",
+          code: "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n\n    def __getitem__(self, i):\n        return self.songs[i]\n\np = Playlist(['A', 'B', 'C'])\nprint(p[1])   # 'B' — 리스트처럼 대괄호 접근",
+        },
+        { type: "h", text: "__iter__: for문으로 순회 가능하게" },
+        {
+          type: "code",
+          code: "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n\n    def __iter__(self):\n        return iter(self.songs)\n\nfor song in Playlist(['A', 'B', 'C']):\n    print(song)   # A B C",
+        },
+        { type: "h", text: "__call__: 객체를 함수처럼 호출" },
+        {
+          type: "code",
+          code: "class Multiplier:\n    def __init__(self, factor):\n        self.factor = factor\n\n    def __call__(self, x):\n        return x * self.factor\n\ntriple = Multiplier(3)\nprint(triple(5))   # 15 — 객체인데 함수처럼 괄호로 호출!",
+        },
+        { type: "tip", text: "이 메서드들을 다 외울 필요는 없습니다 — '이런 이름 규칙으로 파이썬 기본 문법과 연결된다'는 원리만 기억하면 필요할 때 찾아 쓸 수 있습니다." },
+      ],
+    },
   ],
   questions: [
     {

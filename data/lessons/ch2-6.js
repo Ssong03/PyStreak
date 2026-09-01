@@ -3,31 +3,88 @@ export default {
   chapterId: 2,
   title: "정규표현식",
   note: [
-    { type: "h", text: "패턴으로 문자열 찾기/바꾸기" },
     {
-      type: "code",
-      code: "import re\nre.findall(r'\\d+', '가격 1200원, 수량 3개')  # ['1200', '3']\nre.search(r'py', 'I love Python')          # 대소문자 구분함",
-    },
-    { type: "h", text: "핵심 함수 4가지" },
-    {
-      type: "list",
-      items: [
-        "re.search(패턴, 문자열): 어디서든 처음 매칭되는 부분 찾기",
-        "re.findall(패턴, 문자열): 매칭되는 모든 부분을 리스트로",
-        "re.sub(패턴, 바꿀문자열, 문자열): 치환",
-        "re.split(패턴, 문자열): 패턴 기준으로 나누기",
+      title: "핵심 함수 4가지",
+      blocks: [
+        {
+          type: "p",
+          text: "정규표현식(정규식)은 '문자열의 패턴'을 표현하는 미니 언어입니다. import re로 사용하며, 아래 4개 함수만 알아도 대부분의 작업이 가능합니다.",
+        },
+        {
+          type: "code",
+          code: "import re\ntext = '오늘 최고기온 27도, 최저기온 18도'\nprint(re.findall(r'\\d+', text))   # ['27', '18'] — 매칭되는 모든 부분",
+        },
+        {
+          type: "list",
+          items: [
+            "re.search(패턴, 문자열) — 어디서든 처음 매칭되는 부분 찾기 (없으면 None)",
+            "re.findall(패턴, 문자열) — 매칭되는 모든 부분을 리스트로",
+            "re.sub(패턴, 바꿀문자열, 문자열) — 매칭된 부분을 치환",
+            "re.split(패턴, 문자열) — 패턴을 기준으로 문자열 나누기",
+          ],
+        },
+        {
+          type: "code",
+          code: "post = '#파이썬 #데이터분석 재밌다 #스터디'\nhashtags = re.findall(r'#\\w+', post)\nprint(hashtags)   # ['#파이썬', '#데이터분석', '#스터디']",
+        },
       ],
     },
-    { type: "h", text: "자주 쓰는 기호" },
     {
-      type: "list",
-      items: ["\\d: 숫자, \\w: 문자/숫자/밑줄, \\s: 공백", "+: 1개 이상, *: 0개 이상, ?: 0개 또는 1개", "^: 시작, $: 끝"],
+      title: "패턴 기호 총정리",
+      blocks: [
+        { type: "h", text: "문자 종류" },
+        {
+          type: "list",
+          items: [
+            "\\d : 숫자 하나 (0-9)",
+            "\\w : 문자/숫자/밑줄 하나 (한글 포함)",
+            "\\s : 공백 하나 (스페이스, 탭, 줄바꿈)",
+            ". : 줄바꿈 제외 아무 문자 하나",
+          ],
+        },
+        { type: "h", text: "반복 횟수" },
+        {
+          type: "list",
+          items: [
+            "+ : 1개 이상 반복",
+            "* : 0개 이상 반복",
+            "? : 0개 또는 1개",
+            "{3} : 정확히 3개, {2,4} : 2~4개",
+          ],
+        },
+        { type: "h", text: "위치와 그룹" },
+        {
+          type: "list",
+          items: ["^ : 문자열 시작, $ : 문자열 끝", "( ) : 그룹으로 묶기 (일부만 뽑아낼 때)", "| : or (둘 중 하나)"],
+        },
+        {
+          type: "code",
+          code: "post_code = '13529'\nprint(bool(re.match(r'^\\d{5}$', post_code)))   # True — 정확히 숫자 5자리인지 검사",
+        },
+      ],
     },
     {
-      type: "code",
-      code: "text = '연락처: 010-1234-5678'\nre.sub(r'\\d', '*', text)  # '연락처: ***-****-****'",
+      title: "치환·분리와 raw string",
+      blocks: [
+        { type: "h", text: "re.sub로 민감정보 가리기" },
+        {
+          type: "code",
+          code: "review = '문의는 010-9876-5432 또는 abc@shop.com 으로'\nmasked = re.sub(r'\\d{2,3}-\\d{3,4}-\\d{4}', '[전화번호]', review)\nprint(masked)   # 문의는 [전화번호] 또는 abc@shop.com 으로",
+        },
+        { type: "h", text: "re.split로 여러 구분자 한 번에 처리" },
+        {
+          type: "code",
+          code: "raw = '사과;바나나, 포도  키위'\nitems = re.split(r'[;,\\s]+', raw)   # 세미콜론, 콤마, 공백 어떤 걸로 나눠도 처리\nprint(items)   # ['사과', '바나나', '포도', '키위']",
+        },
+        { type: "h", text: "raw string (r'...')을 쓰는 이유" },
+        {
+          type: "p",
+          text: "일반 문자열에서 \\d는 파이썬이 이스케이프 문자로 오해할 수 있습니다. r'...'로 쓰면 백슬래시를 '문자 그대로' 취급해 정규식이 의도대로 동작합니다.",
+        },
+        { type: "code", code: "windows_path = r'C:\\new_folder\\data'   # \\n을 줄바꿈으로 착각하지 않음" },
+        { type: "tip", text: "정규식은 강력하지만 남발하면 읽기 어려워집니다 — 간단한 검사는 in, startswith() 같은 기본 문자열 메서드로 충분한 경우가 많습니다." },
+      ],
     },
-    { type: "tip", text: "경로 문자열처럼 백슬래시가 많을 땐 r'...' (raw string)로 escape 문제를 피하세요." },
   ],
   questions: [
     {

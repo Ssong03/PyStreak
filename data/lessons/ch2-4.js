@@ -3,28 +3,78 @@ export default {
   chapterId: 2,
   title: "모듈과 패키지",
   note: [
-    { type: "h", text: "모듈 = 파이썬 코드가 담긴 파일 하나" },
     {
-      type: "p",
-      text: "mymath.py 하나가 곧 mymath 모듈입니다. import로 가져와서 '모듈이름.함수()'처럼 씁니다.",
+      title: "모듈 만들고 가져오기",
+      blocks: [
+        {
+          type: "p",
+          text: "모듈은 그냥 '파이썬 코드가 담긴 파일 하나'입니다. shapes.py라는 파일을 만들면 그 자체가 shapes라는 이름의 모듈이 됩니다.",
+        },
+        {
+          type: "code",
+          code: "# shapes.py\ngolden_ratio = 1.618\n\ndef rectangle_area(w, h):\n    return w * h",
+        },
+        {
+          type: "code",
+          code: "# main.py — 방법 1: 모듈 전체를 가져와서 접두사로 사용\nimport shapes\nprint(shapes.rectangle_area(3, 4))\nprint(shapes.golden_ratio)",
+        },
+        {
+          type: "code",
+          code: "# main.py — 방법 2: 필요한 이름만 콕 집어 가져오기\nfrom shapes import rectangle_area\nprint(rectangle_area(3, 4))   # 접두사 없이 바로 사용",
+        },
+        { type: "h", text: "별칭(as)" },
+        { type: "code", code: "import shapes as sh\nprint(sh.rectangle_area(3, 4))\n\n# 실무 관례: import pandas as pd, import numpy as np" },
+        { type: "tip", text: "from shapes import * 는 모듈 안의 모든 이름을 한 번에 가져오지만, 어디서 온 이름인지 알기 어렵고 충돌 위험이 있어 실무에서는 권장하지 않습니다." },
+      ],
     },
     {
-      type: "code",
-      code: "# mymath.py\npi = 3.14159\ndef area(r):\n    return pi * r * r\n\n# 사용하는 쪽\nimport mymath\nmymath.area(2)\n\nfrom mymath import area   # 접두사 없이 사용\narea(2)",
+      title: "내장함수 · 모듈 · 패키지 · 라이브러리",
+      blocks: [
+        {
+          type: "p",
+          text: "파이썬의 '기능들'은 크게 4단계로 나눠 이해할 수 있습니다 — 아래로 갈수록 더 큰 단위입니다.",
+        },
+        {
+          type: "list",
+          items: [
+            "① 내장 함수(built-in): import 없이 바로 사용 — len(), open(), sorted()",
+            "② 모듈(module): import 필요, 파일 하나 — random, csv, math",
+            "③ 패키지(package): __init__.py가 있는 폴더, 모듈 여러 개의 묶음 — pandas, numpy",
+            "④ 라이브러리(library): 패키지들이 모인 더 큰 컬렉션",
+          ],
+        },
+        {
+          type: "code",
+          code: "sorted([3, 1, 2])          # ① 내장함수 - import 불필요\n\nimport random               # ② 표준 모듈\nrandom.randint(1, 10)\n\nimport pandas as pd         # ③ 외부 패키지 (pip/conda로 설치)\npd.DataFrame()",
+        },
+        { type: "h", text: "모듈 vs 패키지" },
+        { type: "p", text: "모듈은 파일 하나(.py), 패키지는 여러 모듈을 묶은 '폴더'입니다. pandas.core, pandas.io처럼 패키지 안에 더 작은 하위 패키지/모듈이 들어있는 구조가 흔합니다." },
+        { type: "tip", text: "표준 라이브러리(math, csv, random 등)는 설치 없이 바로 import 가능하지만, pandas/numpy 같은 외부 패키지는 pip install로 먼저 설치해야 합니다." },
+      ],
     },
-    { type: "tip", text: "from mymath import * 는 모듈 안의 모든 걸 가져오지만, 이름 충돌 위험이 있어 실무에서는 권장하지 않습니다." },
-    { type: "h", text: "별칭(as)과 모듈 검색 경로" },
     {
-      type: "code",
-      code: "import pandas as pd   # 관례적으로 이렇게 줄여씀\n\nimport sys\nsys.path   # 모듈을 찾는 경로 목록 (현재 폴더가 최우선)",
-    },
-    { type: "h", text: "패키지: 모듈들의 묶음" },
-    {
-      type: "list",
-      items: [
-        "패키지 = __init__.py가 있는 폴더 (모듈 여러 개를 묶은 단위)",
-        "mypkg.tools → mypkg 폴더 안의 tools.py 모듈",
-        "라이브러리 = 패키지들이 모인 더 큰 컬렉션",
+      title: "패키지 구조와 실행 흐름",
+      blocks: [
+        { type: "h", text: "__init__.py가 폴더를 패키지로 만든다" },
+        {
+          type: "code",
+          code: "# 폴더 구조\n# toolkit/\n#   __init__.py\n#   text_utils.py\n#   math_utils.py\n\nfrom toolkit import text_utils\nfrom toolkit.math_utils import rectangle_area",
+        },
+        { type: "h", text: "모듈 검색 경로" },
+        {
+          type: "code",
+          code: "import sys\nprint(sys.path)   # 파이썬이 모듈을 찾는 경로 목록, 현재 폴더가 최우선으로 검색됨",
+        },
+        { type: "h", text: "__name__ == '__main__'" },
+        {
+          type: "p",
+          text: "파일을 직접 실행했을 때만 참이 되는 조건입니다. 이 파일이 다른 곳에서 import될 때는 아래 블록이 실행되지 않아, '모듈로도 쓰고 스크립트로도 실행 가능한' 파일을 만들 때 씁니다.",
+        },
+        {
+          type: "code",
+          code: "# report.py\ndef build_report():\n    return '리포트 생성 완료'\n\nif __name__ == '__main__':\n    print(build_report())   # python report.py로 직접 실행할 때만 출력",
+        },
+        { type: "tip", text: "같은 모듈을 여러 번 import해도 파이썬이 캐싱(sys.modules)하므로 모듈 최상단 코드는 최초 1번만 실행됩니다." },
       ],
     },
   ],

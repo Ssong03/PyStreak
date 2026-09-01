@@ -3,23 +3,86 @@ export default {
   chapterId: 2,
   title: "파일과 경로 다루기",
   note: [
-    { type: "h", text: "with문으로 안전하게 열기" },
     {
-      type: "p",
-      text: "with open(...) as f: 블록을 벗어나면 파일이 자동으로 닫힙니다. 예외가 나도 안전하게 닫히므로 항상 with를 씁니다.",
+      title: "with문으로 안전하게 열고 쓰기",
+      blocks: [
+        {
+          type: "p",
+          text: "with open(...) as f: 블록을 벗어나면 파일이 자동으로 닫힙니다. 중간에 예외가 나도 안전하게 닫히므로, f.close()를 직접 챙기는 것보다 항상 with를 쓰는 게 안전합니다.",
+        },
+        {
+          type: "code",
+          code: "with open('journal.txt', 'w', encoding='utf-8') as f:\n    f.write('오늘 파이썬 공부 완료!\\n')\n# 이 블록을 벗어나는 순간 자동으로 닫힘",
+        },
+        { type: "h", text: "파일 모드 3가지" },
+        {
+          type: "list",
+          items: [
+            "'r' (기본값): 읽기 전용, 파일이 없으면 오류",
+            "'w': 쓰기 — 기존 내용을 통째로 지우고 새로 씀",
+            "'a': 이어쓰기(append) — 기존 내용 뒤에 추가",
+          ],
+        },
+        {
+          type: "code",
+          code: "with open('journal.txt', 'a', encoding='utf-8') as f:\n    f.write('추가 기록\\n')   # 기존 내용은 그대로, 뒤에 이어짐",
+        },
+        { type: "tip", text: "'w' 모드로 열면 파일이 즉시 비워지므로, 이어써야 하는 상황에 실수로 'w'를 쓰면 기존 데이터가 사라집니다." },
+      ],
     },
     {
-      type: "code",
-      code: "with open('data.txt', 'r', encoding='utf-8') as f:\n    content = f.read()       # 전체를 문자열로\n    # 또는 for line in f: 로 한 줄씩 순회",
+      title: "읽는 방법과 인코딩",
+      blocks: [
+        { type: "h", text: "읽는 3가지 방법" },
+        {
+          type: "code",
+          code: "with open('journal.txt', encoding='utf-8') as f:\n    whole = f.read()          # 전체를 문자열 하나로\n\nwith open('journal.txt', encoding='utf-8') as f:\n    lines = f.readlines()     # 줄 단위로 나눈 리스트\n\nwith open('journal.txt', encoding='utf-8') as f:\n    for line in f:             # 메모리 효율적으로 한 줄씩\n        print(line.strip())      # strip()으로 개행문자 제거",
+        },
+        { type: "h", text: "인코딩: 한글이 깨질 때" },
+        {
+          type: "p",
+          text: "텍스트 파일은 저장될 때 어떤 '코드북(인코딩)'으로 바이트를 글자로 바꿨는지가 정해져 있습니다. 다른 인코딩으로 읽으면 글자가 깨집니다.",
+        },
+        {
+          type: "list",
+          items: [
+            "utf-8: 모든 언어를 지원하는 국제 표준, pandas의 기본값",
+            "cp949: 윈도우 한글 환경의 기본 인코딩",
+            "영어/숫자만 있는 파일은 인코딩 상관없이 잘 읽힘",
+          ],
+        },
+        {
+          type: "code",
+          code: "with open('old_report.csv', encoding='cp949') as f:   # 윈도우에서 만든 옛날 파일이면\n    data = f.read()",
+        },
+        { type: "tip", text: "글자가 깨져 보이면 encoding='utf-8'과 encoding='cp949' 둘 다 시도해보는 게 실무에서 가장 빠른 해결법입니다." },
+      ],
     },
-    { type: "h", text: "파일 모드" },
-    { type: "list", items: ["'r': 읽기 (기본값)", "'w': 쓰기 (기존 내용 삭제)", "'a': 이어쓰기 (append)"] },
-    { type: "h", text: "pathlib: 경로를 객체로" },
     {
-      type: "code",
-      code: "from pathlib import Path\np = Path('data') / 'file.csv'   # OS에 맞게 자동으로 경로 연결\nprint(p.stem, p.suffix)          # 'file' '.csv'\nlist(Path('data').glob('*.csv'))",
+      title: "pathlib과 경로의 종류",
+      blocks: [
+        { type: "h", text: "상대경로 vs 절대경로" },
+        {
+          type: "list",
+          items: [
+            "상대경로: 지금 실행 중인 파일 위치 기준 — 'data.csv', '../data.csv'(..은 상위 폴더)",
+            "절대경로: 드라이브부터 전체 경로 — 'C:/Users/이름/Desktop/data.csv'",
+            "웹 경로: http로 시작하는 온라인 파일 주소",
+          ],
+        },
+        { type: "h", text: "pathlib: 경로를 객체로 다루기" },
+        {
+          type: "code",
+          code: "from pathlib import Path\nreport = Path('output') / '2026' / 'summary.csv'   # OS에 맞게 자동 연결\nprint(report)          # output/2026/summary.csv\nprint(report.stem)     # 'summary'\nprint(report.suffix)   # '.csv'",
+        },
+        { type: "h", text: "폴더 안 파일 목록 찾기" },
+        {
+          type: "code",
+          code: "from pathlib import Path\nfor csv_file in Path('output').glob('*.csv'):\n    print(csv_file)\n\nPath('output').mkdir(exist_ok=True)   # 폴더가 없으면 생성",
+        },
+        { type: "tip", text: "예전 코드에서는 os.path.join('output', 'file.csv')도 자주 보이는데, pathlib의 Path('output') / 'file.csv'가 더 현대적인 방식입니다." },
+      ],
     },
-    { type: "tip", text: "한글이 깨진다면 encoding='utf-8'을 빼먹지 않았는지 확인하세요." },
   ],
   questions: [
     {

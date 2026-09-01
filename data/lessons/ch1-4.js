@@ -3,25 +3,58 @@ export default {
   chapterId: 1,
   title: "튜플과 집합",
   note: [
-    { type: "h", text: "튜플: 변경 불가능한 리스트" },
     {
-      type: "p",
-      text: "튜플은 리스트와 비슷하지만 한번 만들면 항목을 바꿀 수 없습니다(immutable). 함수가 값을 여러 개 반환할 때 자동으로 튜플로 묶입니다.",
+      title: "튜플: 변경 불가능한 리스트",
+      blocks: [
+        {
+          type: "p",
+          text: "튜플은 리스트처럼 순서가 있지만, 한번 만들면 항목을 추가/삭제/수정할 수 없습니다(immutable). '절대 안 바뀌어야 하는 값들의 묶음'을 표현할 때 씁니다.",
+        },
+        { type: "code", code: "location = (37.5665, 126.9780)   # 위도, 경도 - 좌표는 안 바뀌어야 자연스러움" },
+        { type: "h", text: "언패킹(unpacking)" },
+        {
+          type: "code",
+          code: "student = ('민지', 22, '컴퓨터공학과')\nname, age, major = student\nprint(name, major)   # 민지 컴퓨터공학과",
+        },
+        { type: "p", text: "함수가 값을 여러 개 return하면 자동으로 튜플로 묶여 반환됩니다 — 그래서 min_val, max_val = get_range(nums) 같은 패턴이 가능합니다." },
+        { type: "h", text: "원소 1개짜리 튜플 주의" },
+        {
+          type: "code",
+          code: "wrong = (10)     # 그냥 정수 10! 괄호는 우선순위 표시일 뿐\nright = (10,)    # 콤마가 있어야 진짜 튜플",
+        },
+        { type: "tip", text: "튜플도 인덱싱 t[0], 슬라이싱 t[1:], len(t)는 리스트와 똑같이 됩니다 — 다만 수정 관련 메서드(append 등)만 없습니다." },
+      ],
     },
     {
-      type: "code",
-      code: "point = (3, 4)\nx, y = point       # 언패킹\nsingle = (1,)      # 원소 1개인 튜플엔 콤마 필수",
+      title: "집합(set)과 집합 연산",
+      blocks: [
+        { type: "h", text: "중복 자동 제거, 순서 없음" },
+        {
+          type: "code",
+          code: "tags = {'python', 'ai', 'python', 'data'}\nprint(tags)          # {'python', 'ai', 'data'} — 중복 하나로",
+        },
+        { type: "h", text: "수학의 집합 연산 그대로" },
+        {
+          type: "code",
+          code: "class_a = {'민수', '지훈', '수현'}\nclass_b = {'수현', '태영', '민수'}\nprint(class_a & class_b)   # 교집합 {'민수', '수현'} - 둘 다 듣는 학생\nprint(class_a | class_b)   # 합집합 - 전체 학생\nprint(class_a - class_b)   # 차집합 - A반만 듣는 학생",
+        },
+        {
+          type: "list",
+          items: [
+            "& : 교집합(intersection) — 공통",
+            "| : 합집합(union) — 전체",
+            "- : 차집합(difference) — 한쪽에만 있는 것",
+            "^ : 대칭차집합 — 한쪽에만 있는 것들 전체(교집합 제외)",
+          ],
+        },
+        { type: "h", text: "실전 활용: 중복 제거" },
+        {
+          type: "code",
+          code: "visitor_ids = [101, 102, 101, 103, 102]\nunique_visitors = list(set(visitor_ids))\nprint(len(unique_visitors))   # 3 (중복 없는 방문자 수)",
+        },
+        { type: "tip", text: "튜플은 불변(hashable)이라 set이나 dict의 key로 쓸 수 있지만, 리스트는 가변이라 불가능합니다." },
+      ],
     },
-    { type: "h", text: "집합(set): 중복 없고 순서 없음" },
-    {
-      type: "code",
-      code: "nums = {1, 2, 2, 3}\nprint(nums)         # {1, 2, 3}\na, b = {1, 2, 3}, {2, 3, 4}\nprint(a & b)        # 교집합 {2, 3}",
-    },
-    {
-      type: "list",
-      items: ["& : 교집합", "| : 합집합", "- : 차집합", "list(set(리스트)): 중복 제거의 대표 관용구"],
-    },
-    { type: "tip", text: "튜플은 불변이라 set이나 dict의 key로 쓸 수 있지만, 리스트는 불가능합니다." },
   ],
   questions: [
     {
