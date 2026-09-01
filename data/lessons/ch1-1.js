@@ -3,30 +3,128 @@ export default {
   chapterId: 1,
   title: "변수와 자료형",
   note: [
-    { type: "h", text: "변수는 이름표" },
     {
-      type: "p",
-      text: "변수는 값을 담는 상자가 아니라, 값(객체)에 붙이는 이름표에 가깝습니다. x = 5는 '5라는 객체에 x라는 이름표를 붙인다'는 뜻입니다.",
-    },
-    { type: "code", code: "x = 5\ny = '5'\nprint(x + int(y))  # 10" },
-    { type: "h", text: "기본 자료형" },
-    {
-      type: "list",
-      items: [
-        "int: 정수 (5, -3)",
-        "float: 실수 (3.14) — /는 나눗셈 결과가 항상 float",
-        "str: 문자열 ('hello')",
-        "bool: True / False",
-        "NoneType: 값이 없음을 나타내는 None",
+      title: "변수와 대입",
+      blocks: [
+        { type: "h", text: "변수는 '이름표'다" },
+        {
+          type: "p",
+          text: "다른 언어에서는 변수를 '값을 담는 상자'로 설명하지만, 파이썬에서는 '객체에 붙이는 이름표'로 이해하는 게 더 정확합니다. city = '서울'은 '서울'이라는 문자열 객체에 city라는 이름표를 붙인 것입니다.",
+        },
+        { type: "code", code: "city = '서울'\ntemperature = 23.5\nprint(city, temperature)" },
+        { type: "h", text: "한 줄에 여러 변수 대입" },
+        {
+          type: "code",
+          code: "width, height = 10, 20      # 각각 다른 값\nradius = diameter = 0        # 여러 이름표를 같은 값에",
+        },
+        { type: "h", text: "값 교환(swap)" },
+        {
+          type: "p",
+          text: "다른 언어라면 임시 변수가 필요하지만, 파이썬은 튜플 언패킹으로 오른쪽 값들을 먼저 튜플로 묶은 뒤 왼쪽 변수들에 나눠 담으므로 바로 맞바꿀 수 있습니다.",
+        },
+        {
+          type: "code",
+          code: "left, right = 'A', 'B'\nleft, right = right, left\nprint(left, right)  # B A",
+        },
+        { type: "h", text: "변수 이름 규칙" },
+        {
+          type: "list",
+          items: [
+            "문자, 숫자, 밑줄(_)만 사용, 숫자로 시작 불가 (1st_place ✗)",
+            "대소문자 구분 (Age와 age는 다른 변수)",
+            "관례: 변수/함수는 snake_case, 클래스는 PascalCase",
+            "if, for, class 같은 예약어는 변수명으로 쓸 수 없음",
+          ],
+        },
       ],
     },
-    { type: "h", text: "== 와 is" },
     {
-      type: "p",
-      text: "==는 값이 같은지, is는 완전히 같은 객체(메모리 위치)인지를 비교합니다. 값 비교에는 항상 ==를 씁니다.",
+      title: "숫자·문자열·불리언",
+      blocks: [
+        { type: "h", text: "정수와 실수 연산" },
+        {
+          type: "code",
+          code: "price = 15000\ndiscount = 0.1\nprint(price * (1 - discount))  # 13500.0",
+        },
+        { type: "p", text: "정수끼리 계산해도 나눗셈(/)이 하나라도 섞이면 결과는 항상 float이 됩니다." },
+        { type: "h", text: "나눗셈 관련 연산자 4가지" },
+        {
+          type: "list",
+          items: [
+            "/ : 실수 나눗셈 (결과 항상 float)",
+            "// : 몫 (버림 나눗셈)",
+            "% : 나머지",
+            "** : 거듭제곱 (2 ** 10 == 1024)",
+          ],
+        },
+        {
+          type: "code",
+          code: "total_minutes = 135\nhours = total_minutes // 60\nmins = total_minutes % 60\nprint(hours, mins)  # 2 15",
+        },
+        { type: "h", text: "불리언과 None" },
+        {
+          type: "p",
+          text: "bool 자료형은 True/False 두 값만 가집니다. None은 '값이 아직 없음'을 나타내는 특수 값으로, 다른 언어의 null과 비슷합니다.",
+        },
+        { type: "code", code: "is_member = True\ncoupon = None  # 아직 발급 안 됨" },
+        { type: "tip", text: "True는 내부적으로 1, False는 0처럼 취급되어 산술 연산에도 쓸 수 있습니다 (True + True == 2)." },
+      ],
     },
-    { type: "code", code: "a, b = 1, 2\na, b = b, a  # 튜플 언패킹으로 값 교환\nprint(a, b)  # 2 1" },
-    { type: "tip", text: "type(변수)로 자료형을 확인하고, int()/float()/str()로 서로 변환할 수 있습니다." },
+    {
+      title: "자료형 확인과 변환",
+      blocks: [
+        { type: "h", text: "type()으로 자료형 확인" },
+        { type: "code", code: "print(type(3), type(3.0), type('3'), type(True))" },
+        { type: "h", text: "형변환 함수" },
+        {
+          type: "list",
+          items: [
+            "int(): 정수로 — int('17') ✓, int('3.5') ✗ (오류!)",
+            "float(): 실수로 — float('3.5') ✓",
+            "str(): 문자열로 — 숫자를 텍스트로 만들 때",
+            "bool(): 참/거짓으로",
+          ],
+        },
+        {
+          type: "code",
+          code: "age_text = '17'\nage = int(age_text)\nprint(age + 3)  # 20\n\n# int('3.5')  # ValueError! 소수점 문자열은 float()부터",
+        },
+        { type: "h", text: "무엇이 False로 취급될까 (falsy)" },
+        {
+          type: "code",
+          code: "for value in [0, 0.0, '', [], {}, None, False]:\n    print(value, '->', bool(value))  # 전부 False",
+        },
+        { type: "tip", text: "위 목록에 없는 값(예: 빈 문자열이 아닌 ' ', 숫자 0이 아닌 -1)은 모두 True로 취급됩니다." },
+      ],
+    },
+    {
+      title: "== vs is, 타입 힌트",
+      blocks: [
+        { type: "h", text: "== 는 값 비교, is 는 객체 비교" },
+        {
+          type: "p",
+          text: "==는 '값이 같은가'를, is는 '완전히 같은 객체(메모리 주소)인가'를 비교합니다. 값을 비교할 땐 항상 ==를 씁니다.",
+        },
+        {
+          type: "code",
+          code: "cart_a = [1, 2]\ncart_b = [1, 2]\nprint(cart_a == cart_b)  # True  (내용이 같음)\nprint(cart_a is cart_b)  # False (서로 다른 리스트 객체)",
+        },
+        {
+          type: "p",
+          text: "단, -5~256 사이의 작은 정수나 짧은 문자열은 파이썬이 내부적으로 재사용(캐싱)해서 is로도 True가 나올 수 있습니다. 이건 최적화일 뿐이니 값 비교엔 항상 ==를 쓰세요.",
+        },
+        { type: "h", text: "타입 힌트 (선택 사항, 강제 아님)" },
+        {
+          type: "p",
+          text: "count: int = 0 처럼 변수 뒤에 ': 타입'을 적어 의도를 문서화할 수 있습니다. 하지만 파이썬은 런타임에 이를 검사하지 않습니다 — 실제로 다른 타입을 대입해도 오류가 나지 않습니다.",
+        },
+        {
+          type: "code",
+          code: "count: int = 0\ncount = '많음'   # 오류 없이 그대로 실행됨 (힌트는 문서일 뿐)",
+        },
+        { type: "tip", text: "타입 힌트는 사람과 IDE(자동완성, 정적 분석 도구)를 위한 것이지 파이썬 인터프리터를 위한 게 아닙니다." },
+      ],
+    },
   ],
   questions: [
     {

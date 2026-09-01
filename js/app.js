@@ -226,11 +226,19 @@ function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-async function renderNoteScreen(unitId) {
+async function renderNoteScreen(unitId, pageIdx = 0) {
   const found = findUnit(unitId);
   if (!found) return location.assign("#/home");
   root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
   const mod = await loadUnitModule(unitId);
+  const rawNote = mod.note && mod.note.length ? mod.note : null;
+  // note가 아직 예전 형식(페이지 구분 없는 블록 배열)이면 1페이지짜리로 감싸서 호환 유지
+  const pages = rawNote
+    ? rawNote[0] && rawNote[0].blocks
+      ? rawNote
+      : [{ title: found.unit.title, blocks: rawNote }]
+    : null;
+  const idx = pages ? Math.max(0, Math.min(pageIdx, pages.length - 1)) : 0;
 
   root.innerHTML = "";
   root.appendChild(headerBar());
@@ -241,18 +249,56 @@ async function renderNoteScreen(unitId) {
     "note-title-row",
     `<div class="note-title">${escapeHtml(unitId)} ${escapeHtml(found.unit.title)}</div>`
   );
-  const skipLink = el("a", "note-skip-link", "이미 아는 내용이에요, 바로 풀기 →");
+  const skipLink = el("a", "note-skip-link", "바로 풀기 →");
   skipLink.href = `#/lesson/${unitId}`;
   titleRow.appendChild(skipLink);
   main.appendChild(titleRow);
 
+  if (!pages) {
+    main.appendChild(el("p", "note-p", "이 소단원은 요약노트가 아직 없어요. 바로 문제를 풀어보세요."));
+    const startBtn = el("a", "btn btn-primary note-start-btn", "📝 문제 풀기 시작");
+    startBtn.href = `#/lesson/${unitId}`;
+    main.appendChild(startBtn);
+    root.appendChild(main);
+    return;
+  }
+
+  if (pages.length > 1) {
+    const tabs = el("div", "note-tabs");
+    pages.forEach((p, i) => {
+      const tab = el(
+        "button",
+        "note-tab" + (i === idx ? " active" : ""),
+        `${i + 1}. ${escapeHtml(p.title)}`
+      );
+      tab.type = "button";
+      tab.addEventListener("click", () => renderNoteScreen(unitId, i));
+      tabs.appendChild(tab);
+    });
+    main.appendChild(tabs);
+    main.appendChild(
+      el("div", "note-page-indicator", `${idx + 1} / ${pages.length} 페이지 — ${escapeHtml(pages[idx].title)}`)
+    );
+  }
+
   const noteBody = el("div", "note-body");
   main.appendChild(noteBody);
-  if (mod.note && mod.note.length) {
-    renderNote(noteBody, mod.note);
-  } else {
-    noteBody.innerHTML = `<p class="note-p">이 소단원은 요약노트가 아직 없어요. 바로 문제를 풀어보세요.</p>`;
+  renderNote(noteBody, pages[idx].blocks);
+
+  const navRow = el("div", "note-nav-row");
+  if (idx > 0) {
+    const prevBtn = el("button", "btn btn-secondary note-nav-btn", "← 이전 페이지");
+    prevBtn.type = "button";
+    prevBtn.addEventListener("click", () => renderNoteScreen(unitId, idx - 1));
+    navRow.appendChild(prevBtn);
   }
+  if (idx < pages.length - 1) {
+    const nextBtn = el("button", "btn btn-primary note-nav-btn", "다음 페이지 →");
+    nextBtn.type = "button";
+    nextBtn.addEventListener("click", () => renderNoteScreen(unitId, idx + 1));
+    navRow.appendChild(nextBtn);
+  }
+  if (navRow.children.length) main.appendChild(navRow);
 
   const startBtn = el("a", "btn btn-primary note-start-btn", "📝 문제 풀기 시작");
   startBtn.href = `#/lesson/${unitId}`;
