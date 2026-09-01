@@ -282,6 +282,32 @@ button { font-family: inherit; }
 .complete h2 { margin: 0 0 16px 0; }
 .complete-stats { font-size: 15px; font-weight: 700; margin-bottom: 30px; line-height: 2; }
 
+/* ---------- Leaderboard screen ---------- */
+.leaderboard-title { font-size: 18px; font-weight: 900; margin-bottom: 16px; text-align: center; }
+.leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--gray-bg);
+  border: 2px solid var(--gray-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.leaderboard-row.me { border-color: var(--green); background: #f0fbe8; }
+.leaderboard-rank { font-weight: 900; font-size: 15px; min-width: 26px; text-align: center; }
+.leaderboard-name { flex: 1; font-weight: 700; font-size: 14px; }
+.leaderboard-xp { font-weight: 800; font-size: 13px; color: var(--green-dark); }
+.leaderboard-myrank {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 14px;
+  background: var(--gray-bg);
+  border-radius: 12px;
+}
+
 /* ---------- Stats screen ---------- */
 .stats-user { text-align: center; font-weight: 800; font-size: 15px; margin-bottom: 16px; }
 .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

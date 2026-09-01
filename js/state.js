@@ -14,11 +14,14 @@ function todayStr() {
   ).padStart(2, "0")}`;
 }
 
+// 일일 목표 XP. 소단원 하나가 문제 10~12개(정답 시 +10XP)이므로, 한 소단원을
+// 거의 다 풀어야 채워지는 값으로 잡는다 (문제 2개만 풀고 끝나는 걸 방지).
+export const DAILY_GOAL = 100;
+
 function defaultState() {
   return {
     xp: 0,
     todayXP: 0,
-    dailyGoal: 20,
     streak: 0,
     lastActiveDate: null, // "YYYY-MM-DD"
     completedUnits: {}, // unitId -> { bestScore: 0-100, lastDone: dateStr, times: n }
@@ -45,6 +48,10 @@ function persist() {
 
 export function getState() {
   return state;
+}
+
+export function getCurrentUserId() {
+  return currentUserId;
 }
 
 // 자정이 지나면 오늘 XP를 리셋하고, 어제 활동이 없었으면 스트릭을 끊는다.

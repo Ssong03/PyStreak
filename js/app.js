@@ -8,6 +8,8 @@ import {
   isUnitCompleted,
   resetAll,
   getReviewQueue,
+  getCurrentUserId,
+  DAILY_GOAL,
 } from "./state.js";
 import { renderQuestion, correctAnswerDisplay } from "./lessonEngine.js";
 import {
@@ -18,6 +20,7 @@ import {
   createUser,
   formatBirthdate,
 } from "./auth.js";
+import { fetchTopUsers, fetchMyRank } from "./leaderboard.js";
 
 const root = document.getElementById("app");
 
@@ -43,10 +46,10 @@ function headerBarContent() {
   return `
     <div class="topbar-item">🔥 <b>${s.streak}</b></div>
     <div class="topbar-item">⭐ <b>${s.xp}</b> XP</div>
-    <div class="topbar-item goal">오늘 ${Math.min(s.todayXP, s.dailyGoal)}/${s.dailyGoal}
+    <div class="topbar-item goal">오늘 ${Math.min(s.todayXP, DAILY_GOAL)}/${DAILY_GOAL}
       <div class="goal-bar"><div class="goal-fill" style="width:${Math.min(
         100,
-        (s.todayXP / s.dailyGoal) * 100
+        (s.todayXP / DAILY_GOAL) * 100
       )}%"></div></div>
     </div>
   `;
@@ -68,6 +71,7 @@ function bottomNav(active) {
   const items = [
     { id: "home", label: "🏠 홈", href: "#/home" },
     { id: "review", label: "🔁 복습", href: "#/review" },
+    { id: "leaderboard", label: "🏆 순위", href: "#/leaderboard" },
     { id: "stats", label: "📊 통계", href: "#/stats" },
   ];
   items.forEach((it) => {
@@ -267,6 +271,50 @@ async function renderReview() {
   });
 }
 
+async function renderLeaderboard() {
+  root.innerHTML = "";
+  root.appendChild(headerBar());
+  const main = el("div", "screen leaderboard");
+  main.innerHTML = `<div class="loading">불러오는 중…</div>`;
+  root.appendChild(main);
+  root.appendChild(bottomNav("leaderboard"));
+
+  const myUid = getCurrentUserId();
+  const myXp = getState().xp;
+  let topUsers = [];
+  let myRank = null;
+  try {
+    topUsers = await fetchTopUsers(50);
+    const inTop = topUsers.some((u) => u.id === myUid);
+    if (!inTop) myRank = await fetchMyRank(myXp);
+  } catch (e) {
+    main.innerHTML = `<div class="empty-state">순위를 불러오지 못했어요.<br/>잠시 후 다시 시도해주세요.</div>`;
+    return;
+  }
+
+  const medal = (rank) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank);
+  main.innerHTML = `
+    <div class="leaderboard-title">🏆 XP 랭킹</div>
+    <div class="leaderboard-list">
+      ${topUsers
+        .map(
+          (u) => `
+        <div class="leaderboard-row${u.id === myUid ? " me" : ""}">
+          <span class="leaderboard-rank">${medal(u.rank)}</span>
+          <span class="leaderboard-name">${escapeHtml(u.name)}${u.id === myUid ? " (나)" : ""}</span>
+          <span class="leaderboard-xp">${u.xp} XP</span>
+        </div>`
+        )
+        .join("")}
+    </div>
+    ${
+      myRank
+        ? `<div class="leaderboard-myrank">내 순위: <b>${myRank}위</b> (${myXp} XP)</div>`
+        : ""
+    }
+  `;
+}
+
 function renderStats() {
   const s = getState();
   root.innerHTML = "";
@@ -428,6 +476,7 @@ function router() {
   const [, path, arg] = hash.split("/");
   if (path === "lesson" && arg) renderLesson(arg);
   else if (path === "review") renderReview();
+  else if (path === "leaderboard") renderLeaderboard();
   else if (path === "stats") renderStats();
   else renderHome();
 }
