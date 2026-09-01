@@ -2,6 +2,32 @@ export default {
   id: "1.7",
   chapterId: 1,
   title: "List/Dict Comprehension",
+  note: [
+    { type: "h", text: "for문을 한 줄로" },
+    {
+      type: "p",
+      text: "[표현식 for 변수 in 반복대상 if 조건] 형태로 리스트를 한 줄에 만듭니다. 뒤에서부터 읽으면 이해하기 쉽습니다: '반복대상을 순회하면서, 조건을 만족하면, 표현식을 계산해 모은다'.",
+    },
+    {
+      type: "code",
+      code: "squares = [x**2 for x in range(5)]\nevens = [n for n in range(10) if n % 2 == 0]",
+    },
+    { type: "h", text: "딕셔너리 / 집합 컴프리헨션" },
+    {
+      type: "code",
+      code: "d = {'a': 1, 'b': 2}\nsquared = {k: v**2 for k, v in d.items()}\nunique = {n for n in [1, 2, 2, 3]}  # set, 자동 중복제거",
+    },
+    { type: "h", text: "괄호 종류에 따라 결과가 다름" },
+    {
+      type: "list",
+      items: [
+        "[ ] : 리스트 컴프리헨션",
+        "{ } : 딕셔너리(k:v) 또는 set 컴프리헨션",
+        "( ) : 제너레이터 표현식 (즉시 계산 안 하고 필요할 때 하나씩 생성)",
+      ],
+    },
+    { type: "tip", text: "중첩 for는 바깥 for부터 순서대로 씁니다: [n for row in matrix for n in row]" },
+  ],
   questions: [
     {
       id: "1.7-1",

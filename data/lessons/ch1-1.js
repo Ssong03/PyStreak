@@ -2,6 +2,32 @@ export default {
   id: "1.1",
   chapterId: 1,
   title: "변수와 자료형",
+  note: [
+    { type: "h", text: "변수는 이름표" },
+    {
+      type: "p",
+      text: "변수는 값을 담는 상자가 아니라, 값(객체)에 붙이는 이름표에 가깝습니다. x = 5는 '5라는 객체에 x라는 이름표를 붙인다'는 뜻입니다.",
+    },
+    { type: "code", code: "x = 5\ny = '5'\nprint(x + int(y))  # 10" },
+    { type: "h", text: "기본 자료형" },
+    {
+      type: "list",
+      items: [
+        "int: 정수 (5, -3)",
+        "float: 실수 (3.14) — /는 나눗셈 결과가 항상 float",
+        "str: 문자열 ('hello')",
+        "bool: True / False",
+        "NoneType: 값이 없음을 나타내는 None",
+      ],
+    },
+    { type: "h", text: "== 와 is" },
+    {
+      type: "p",
+      text: "==는 값이 같은지, is는 완전히 같은 객체(메모리 위치)인지를 비교합니다. 값 비교에는 항상 ==를 씁니다.",
+    },
+    { type: "code", code: "a, b = 1, 2\na, b = b, a  # 튜플 언패킹으로 값 교환\nprint(a, b)  # 2 1" },
+    { type: "tip", text: "type(변수)로 자료형을 확인하고, int()/float()/str()로 서로 변환할 수 있습니다." },
+  ],
   questions: [
     {
       id: "1.1-1",

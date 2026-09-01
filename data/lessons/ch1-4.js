@@ -2,6 +2,27 @@ export default {
   id: "1.4",
   chapterId: 1,
   title: "튜플과 집합",
+  note: [
+    { type: "h", text: "튜플: 변경 불가능한 리스트" },
+    {
+      type: "p",
+      text: "튜플은 리스트와 비슷하지만 한번 만들면 항목을 바꿀 수 없습니다(immutable). 함수가 값을 여러 개 반환할 때 자동으로 튜플로 묶입니다.",
+    },
+    {
+      type: "code",
+      code: "point = (3, 4)\nx, y = point       # 언패킹\nsingle = (1,)      # 원소 1개인 튜플엔 콤마 필수",
+    },
+    { type: "h", text: "집합(set): 중복 없고 순서 없음" },
+    {
+      type: "code",
+      code: "nums = {1, 2, 2, 3}\nprint(nums)         # {1, 2, 3}\na, b = {1, 2, 3}, {2, 3, 4}\nprint(a & b)        # 교집합 {2, 3}",
+    },
+    {
+      type: "list",
+      items: ["& : 교집합", "| : 합집합", "- : 차집합", "list(set(리스트)): 중복 제거의 대표 관용구"],
+    },
+    { type: "tip", text: "튜플은 불변이라 set이나 dict의 key로 쓸 수 있지만, 리스트는 불가능합니다." },
+  ],
   questions: [
     {
       id: "1.4-1",

@@ -2,6 +2,33 @@ export default {
   id: "2.6",
   chapterId: 2,
   title: "정규표현식",
+  note: [
+    { type: "h", text: "패턴으로 문자열 찾기/바꾸기" },
+    {
+      type: "code",
+      code: "import re\nre.findall(r'\\d+', '가격 1200원, 수량 3개')  # ['1200', '3']\nre.search(r'py', 'I love Python')          # 대소문자 구분함",
+    },
+    { type: "h", text: "핵심 함수 4가지" },
+    {
+      type: "list",
+      items: [
+        "re.search(패턴, 문자열): 어디서든 처음 매칭되는 부분 찾기",
+        "re.findall(패턴, 문자열): 매칭되는 모든 부분을 리스트로",
+        "re.sub(패턴, 바꿀문자열, 문자열): 치환",
+        "re.split(패턴, 문자열): 패턴 기준으로 나누기",
+      ],
+    },
+    { type: "h", text: "자주 쓰는 기호" },
+    {
+      type: "list",
+      items: ["\\d: 숫자, \\w: 문자/숫자/밑줄, \\s: 공백", "+: 1개 이상, *: 0개 이상, ?: 0개 또는 1개", "^: 시작, $: 끝"],
+    },
+    {
+      type: "code",
+      code: "text = '연락처: 010-1234-5678'\nre.sub(r'\\d', '*', text)  # '연락처: ***-****-****'",
+    },
+    { type: "tip", text: "경로 문자열처럼 백슬래시가 많을 땐 r'...' (raw string)로 escape 문제를 피하세요." },
+  ],
   questions: [
     {
       id: "2.6-1",

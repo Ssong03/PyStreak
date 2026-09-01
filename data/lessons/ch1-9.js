@@ -2,6 +2,30 @@ export default {
   id: "1.9",
   chapterId: 1,
   title: "람다·제너레이터·데코레이터",
+  note: [
+    { type: "h", text: "람다: 이름 없는 한 줄 함수" },
+    {
+      type: "code",
+      code: "square = lambda x: x ** 2\npairs.sort(key=lambda p: p[1])  # 정렬 기준",
+    },
+    { type: "h", text: "map / filter" },
+    {
+      type: "code",
+      code: "nums = [1, 2, 3, 4]\ndoubled = list(map(lambda x: x * 2, nums))\nevens = list(filter(lambda x: x % 2 == 0, nums))",
+    },
+    { type: "h", text: "제너레이터: yield로 값을 하나씩" },
+    {
+      type: "p",
+      text: "함수 안에 yield가 있으면 그 함수는 제너레이터가 됩니다. 리스트처럼 값을 한꺼번에 만들지 않고 필요할 때마다 하나씩 만들어 메모리를 절약합니다.",
+    },
+    { type: "code", code: "def counter(n):\n    for i in range(n):\n        yield i\n\nfor x in counter(3):\n    print(x)  # 0 1 2" },
+    { type: "h", text: "데코레이터: 함수를 감싸는 함수" },
+    {
+      type: "code",
+      code: "def logger(func):\n    def wrapper(*args):\n        print('호출됨:', func.__name__)\n        return func(*args)\n    return wrapper\n\n@logger\ndef add(a, b):\n    return a + b",
+    },
+    { type: "tip", text: "@logger는 add = logger(add)를 줄인 문법일 뿐입니다." },
+  ],
   questions: [
     {
       id: "1.9-1",

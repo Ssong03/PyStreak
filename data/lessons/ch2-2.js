@@ -2,6 +2,24 @@ export default {
   id: "2.2",
   chapterId: 2,
   title: "클래스 기초",
+  note: [
+    { type: "h", text: "클래스 = 객체를 찍어내는 틀" },
+    {
+      type: "code",
+      code: "class Dog:\n    def __init__(self, name):\n        self.name = name  # 인스턴스 변수\n\n    def bark(self):\n        return f'{self.name}: 멍멍!'\n\nd = Dog('바둑이')\nprint(d.bark())",
+    },
+    { type: "h", text: "self는 '나 자신'" },
+    {
+      type: "p",
+      text: "메서드의 첫 매개변수 self는 호출한 인스턴스 자신을 가리킵니다. d.bark()는 내부적으로 Dog.bark(d)처럼 동작합니다.",
+    },
+    { type: "h", text: "인스턴스 변수 vs 클래스 변수" },
+    {
+      type: "code",
+      code: "class Circle:\n    pi = 3.14         # 클래스 변수: 모든 인스턴스가 공유\n\n    def __init__(self, r):\n        self.r = r    # 인스턴스 변수: 각자 따로 가짐",
+    },
+    { type: "tip", text: "클래스 변수로 리스트/딕셔너리 같은 가변 객체를 두면 모든 인스턴스가 그 하나를 공유하니 주의하세요." },
+  ],
   questions: [
     {
       id: "2.2-1",

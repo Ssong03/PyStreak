@@ -2,6 +2,30 @@ export default {
   id: "1.8",
   chapterId: 1,
   title: "함수 정의와 매개변수",
+  note: [
+    { type: "h", text: "기본 형태" },
+    { type: "code", code: "def greet(name):\n    return f'안녕, {name}!'\n\nprint(greet('민수'))" },
+    { type: "h", text: "매개변수 종류" },
+    {
+      type: "list",
+      items: [
+        "기본값: def add(a, b=10) — 인자를 생략하면 10 사용",
+        "키워드 인자: info(age=25, name='민수') — 순서 상관없이 이름으로 전달",
+        "*args: 개수 정해지지 않은 인자들을 튜플로 받음",
+        "**kwargs: 개수 정해지지 않은 키워드 인자들을 딕셔너리로 받음",
+      ],
+    },
+    { type: "code", code: "def total(*nums):\n    return sum(nums)\n\nprint(total(1, 2, 3, 4))  # 10" },
+    { type: "h", text: "return이 없으면 None" },
+    {
+      type: "p",
+      text: "함수 안에 return이 없으면 파이썬은 자동으로 None을 반환합니다. 값을 돌려주려면 반드시 return을 써야 합니다.",
+    },
+    {
+      type: "tip",
+      text: "함수의 기본값으로 리스트([])나 딕셔너리({}) 같은 가변 객체를 쓰면 호출마다 공유되는 함정이 있습니다 — 주의하세요.",
+    },
+  ],
   questions: [
     {
       id: "1.8-1",

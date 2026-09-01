@@ -2,6 +2,35 @@ export default {
   id: "1.2",
   chapterId: 1,
   title: "문자열 다루기",
+  note: [
+    { type: "h", text: "문자열은 불변(immutable)" },
+    {
+      type: "p",
+      text: "문자열은 인덱싱/슬라이싱으로 읽을 수 있지만 s[0] = 'H' 처럼 직접 수정할 수는 없습니다. 메서드는 항상 '새 문자열'을 반환합니다.",
+    },
+    { type: "code", code: "s = 'Hello, Python'\nprint(s[7:])      # 'Python'\nprint(s[::-1])    # 뒤집기" },
+    { type: "h", text: "자주 쓰는 메서드" },
+    {
+      type: "list",
+      items: [
+        "split(구분자) / '구분자'.join(리스트): 나누기 / 합치기",
+        "strip(): 양 끝 공백 제거",
+        "upper() / lower(): 대소문자 변환",
+        "replace(old, new): 치환",
+        "in: 부분 문자열 포함 여부 ('py' in 'python')",
+      ],
+    },
+    { type: "h", text: "f-string" },
+    {
+      type: "p",
+      text: "f'{}' 안에 변수나 표현식을 그대로 넣어 문자열을 만듭니다. 실무에서 가장 많이 쓰는 포맷팅 방식입니다.",
+    },
+    {
+      type: "code",
+      code: "name = '민수'\nscore = 87.456\nprint(f'{name}: {score:.1f}점')  # 민수: 87.5점",
+    },
+    { type: "tip", text: ":.1f 처럼 콜론 뒤에 포맷 지정자를 붙이면 소수점 자리수를 조절할 수 있습니다." },
+  ],
   questions: [
     {
       id: "1.2-1",

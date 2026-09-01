@@ -2,6 +2,28 @@ export default {
   id: "2.3",
   chapterId: 2,
   title: "상속과 프로퍼티",
+  note: [
+    { type: "h", text: "상속: 부모의 기능을 물려받기" },
+    {
+      type: "code",
+      code: "class Animal:\n    def speak(self):\n        return '...'\n\nclass Dog(Animal):\n    def speak(self):     # 오버라이딩(재정의)\n        return '멍멍!'",
+    },
+    { type: "h", text: "super()로 부모 생성자 호출" },
+    {
+      type: "code",
+      code: "class Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)  # 부모의 __init__ 실행\n        self.breed = breed",
+    },
+    { type: "h", text: "@property: 메서드를 속성처럼" },
+    {
+      type: "p",
+      text: "@property를 붙이면 괄호 없이 p.name처럼 접근할 수 있고, @이름.setter를 추가하면 대입할 때 값 검증도 할 수 있습니다.",
+    },
+    {
+      type: "code",
+      code: "class Wallet:\n    def __init__(self):\n        self._balance = 0\n\n    @property\n    def balance(self):\n        return self._balance\n\n    @balance.setter\n    def balance(self, value):\n        if value < 0:\n            raise ValueError('음수 불가')\n        self._balance = value",
+    },
+    { type: "tip", text: "이름이 __(밑줄 2개)로 시작하는 속성은 클래스 밖에서 원래 이름으로 접근할 수 없습니다(네임 맹글링)." },
+  ],
   questions: [
     {
       id: "2.3-1",

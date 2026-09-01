@@ -11,7 +11,7 @@ import {
   getCurrentUserId,
   DAILY_GOAL,
 } from "./state.js";
-import { renderQuestion, correctAnswerDisplay } from "./lessonEngine.js";
+import { renderQuestion, correctAnswerDisplay, renderNote } from "./lessonEngine.js";
 import {
   getSavedUid,
   saveUid,
@@ -29,9 +29,13 @@ function unitFilePath(unitId) {
   return `../data/lessons/ch${major}-${minor}.js`;
 }
 
-async function loadUnitQuestions(unitId) {
+async function loadUnitModule(unitId) {
   const mod = await import(unitFilePath(unitId));
-  return mod.default.questions;
+  return mod.default;
+}
+
+async function loadUnitQuestions(unitId) {
+  return (await loadUnitModule(unitId)).questions;
 }
 
 function el(tag, className, html) {
@@ -123,7 +127,7 @@ function renderHome() {
         node.href = "javascript:void(0)";
         node.setAttribute("aria-disabled", "true");
       } else {
-        node.href = `#/lesson/${unit.id}`;
+        node.href = `#/note/${unit.id}`;
       }
       unitGrid.appendChild(node);
     });
@@ -220,6 +224,41 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
 
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+async function renderNoteScreen(unitId) {
+  const found = findUnit(unitId);
+  if (!found) return location.assign("#/home");
+  root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
+  const mod = await loadUnitModule(unitId);
+
+  root.innerHTML = "";
+  root.appendChild(headerBar());
+
+  const main = el("div", "screen note-screen");
+  const titleRow = el(
+    "div",
+    "note-title-row",
+    `<div class="note-title">${escapeHtml(unitId)} ${escapeHtml(found.unit.title)}</div>`
+  );
+  const skipLink = el("a", "note-skip-link", "이미 아는 내용이에요, 바로 풀기 →");
+  skipLink.href = `#/lesson/${unitId}`;
+  titleRow.appendChild(skipLink);
+  main.appendChild(titleRow);
+
+  const noteBody = el("div", "note-body");
+  main.appendChild(noteBody);
+  if (mod.note && mod.note.length) {
+    renderNote(noteBody, mod.note);
+  } else {
+    noteBody.innerHTML = `<p class="note-p">이 소단원은 요약노트가 아직 없어요. 바로 문제를 풀어보세요.</p>`;
+  }
+
+  const startBtn = el("a", "btn btn-primary note-start-btn", "📝 문제 풀기 시작");
+  startBtn.href = `#/lesson/${unitId}`;
+  main.appendChild(startBtn);
+
+  root.appendChild(main);
 }
 
 async function renderLesson(unitId) {
@@ -474,7 +513,8 @@ function renderSignup() {
 function router() {
   const hash = location.hash || "#/home";
   const [, path, arg] = hash.split("/");
-  if (path === "lesson" && arg) renderLesson(arg);
+  if (path === "note" && arg) renderNoteScreen(arg);
+  else if (path === "lesson" && arg) renderLesson(arg);
   else if (path === "review") renderReview();
   else if (path === "leaderboard") renderLeaderboard();
   else if (path === "stats") renderStats();

@@ -2,6 +2,29 @@ export default {
   id: "1.5",
   chapterId: 1,
   title: "딕셔너리",
+  note: [
+    { type: "h", text: "key-value 쌍의 자료형" },
+    { type: "code", code: "person = {'name': '민수', 'age': 25}\nprint(person['name'])   # 민수" },
+    { type: "h", text: "안전하게 값 꺼내기: get()" },
+    {
+      type: "p",
+      text: "없는 key를 person['x']처럼 대괄호로 접근하면 KeyError가 납니다. get(key, 기본값)을 쓰면 오류 없이 기본값을 받을 수 있습니다.",
+    },
+    {
+      type: "code",
+      code: "counts = {}\nfor word in ['a', 'b', 'a']:\n    counts[word] = counts.get(word, 0) + 1\nprint(counts)  # {'a': 2, 'b': 1}",
+    },
+    { type: "h", text: "순회" },
+    {
+      type: "list",
+      items: [
+        "d.keys(): key만 / d.values(): value만",
+        "d.items(): (key, value) 쌍으로 for k, v in d.items():",
+        "update(): 다른 딕셔너리 내용을 병합(겹치면 덮어씀)",
+      ],
+    },
+    { type: "tip", text: "딕셔너리의 key는 튜플처럼 불변(hashable)이어야 합니다 — 리스트는 key가 될 수 없습니다." },
+  ],
   questions: [
     {
       id: "1.5-1",

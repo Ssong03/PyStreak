@@ -2,6 +2,28 @@ export default {
   id: "1.6",
   chapterId: 1,
   title: "조건문과 반복문",
+  note: [
+    { type: "h", text: "if / elif / else" },
+    {
+      type: "code",
+      code: "score = 75\nif score >= 90:\n    print('A')\nelif score >= 70:\n    print('B')\nelse:\n    print('C')",
+    },
+    { type: "h", text: "for와 range" },
+    {
+      type: "p",
+      text: "range(시작, 끝, 간격)에서 '끝' 값은 포함되지 않습니다. for문은 리스트/문자열/딕셔너리 등 반복 가능한 것이면 무엇이든 순회할 수 있습니다.",
+    },
+    {
+      type: "code",
+      code: "for i, fruit in enumerate(['apple', 'banana']):\n    print(i, fruit)   # 인덱스와 값을 동시에\n\nfor a, b in zip([1, 2], ['x', 'y']):\n    print(a, b)       # 여러 리스트를 짝지어 순회",
+    },
+    { type: "h", text: "break / continue" },
+    {
+      type: "list",
+      items: ["break: 반복문을 즉시 종료", "continue: 이번 반복만 건너뛰고 다음으로", "while: 조건이 참인 동안 반복"],
+    },
+    { type: "tip", text: "enumerate()와 zip()은 실무 코드에서 정말 자주 쓰이는 패턴이니 꼭 익혀두세요." },
+  ],
   questions: [
     {
       id: "1.6-1",

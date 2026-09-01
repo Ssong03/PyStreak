@@ -2,6 +2,29 @@ export default {
   id: "2.7",
   chapterId: 2,
   title: "특수 메서드(던더)",
+  note: [
+    { type: "h", text: "__로 시작하고 끝나는 이름 = 던더 메서드" },
+    {
+      type: "p",
+      text: "print(), len(), +, == 같은 파이썬 기본 동작은 사실 던더(dunder) 메서드 호출로 이루어집니다. 클래스에 이걸 정의하면 내 객체도 파이썬 기본 문법처럼 다룰 수 있습니다.",
+    },
+    {
+      type: "list",
+      items: [
+        "__init__: 생성자 (객체를 만들 때 자동 호출)",
+        "__str__: print(obj)일 때 보여줄 문자열",
+        "__eq__: obj1 == obj2 비교",
+        "__len__: len(obj)",
+        "__getitem__: obj[i]",
+        "__add__: obj1 + obj2",
+      ],
+    },
+    {
+      type: "code",
+      code: "class Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __str__(self):\n        return f'Vector({self.x}, {self.y})'\n\nprint(Vector(1, 2) + Vector(3, 4))  # Vector(4, 6)",
+    },
+    { type: "tip", text: "__repr__은 리스트 안에 담긴 객체를 출력할 때(print([obj]))처럼 '개발자용' 표현에 쓰입니다." },
+  ],
   questions: [
     {
       id: "2.7-1",

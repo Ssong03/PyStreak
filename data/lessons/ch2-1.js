@@ -2,6 +2,30 @@ export default {
   id: "2.1",
   chapterId: 2,
   title: "예외 처리",
+  note: [
+    { type: "h", text: "try / except" },
+    {
+      type: "code",
+      code: "try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    print('0으로 나눌 수 없어요')",
+    },
+    { type: "h", text: "자주 만나는 예외 타입" },
+    {
+      type: "list",
+      items: [
+        "ValueError: int('abc')처럼 값이 잘못된 형변환",
+        "TypeError: 타입이 안 맞는 연산",
+        "KeyError: 딕셔너리에 없는 key 접근",
+        "IndexError: 리스트 범위를 벗어난 접근",
+      ],
+    },
+    { type: "h", text: "else와 finally" },
+    {
+      type: "p",
+      text: "else는 예외가 없을 때만, finally는 예외 발생 여부와 상관없이 항상 실행됩니다. 파일 닫기 같은 마무리 작업에 finally를 씁니다.",
+    },
+    { type: "code", code: "try:\n    raise ValueError('이름이 비어있습니다')\nexcept ValueError as e:\n    print('에러:', e)" },
+    { type: "tip", text: "raise로 직접 예외를 발생시키고, Exception을 상속해 나만의 예외 클래스도 만들 수 있습니다." },
+  ],
   questions: [
     {
       id: "2.1-1",

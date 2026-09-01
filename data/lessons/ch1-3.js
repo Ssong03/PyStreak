@@ -2,6 +2,30 @@ export default {
   id: "1.3",
   chapterId: 1,
   title: "리스트",
+  note: [
+    { type: "h", text: "리스트는 순서 있고 변경 가능" },
+    { type: "code", code: "nums = [10, 20, 30, 40]\nprint(nums[-1])    # 40 (마지막)\nprint(nums[1:3])   # [20, 30]" },
+    { type: "h", text: "자주 쓰는 메서드" },
+    {
+      type: "list",
+      items: [
+        "append(x): 끝에 추가 / insert(i, x): i번째에 삽입",
+        "remove(x): 값 x를 찾아 제거 (인덱스 아님)",
+        "sort(): 제자리 정렬 / sorted(리스트): 새 리스트로 정렬",
+        "nums[::-1]: 뒤집기, nums[::2]: 2칸씩 건너뛰기",
+      ],
+    },
+    { type: "h", text: "참조 주의: 복사가 아니다" },
+    {
+      type: "p",
+      text: "b = a는 같은 리스트를 가리키는 것이라 b를 바꾸면 a도 바뀝니다. 독립된 복사본이 필요하면 a.copy()나 a[:]를 씁니다.",
+    },
+    {
+      type: "code",
+      code: "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)  # [1, 2, 3, 4] — a도 바뀜!",
+    },
+    { type: "tip", text: "len(), sum(), max(), min()은 리스트뿐 아니라 대부분의 반복 가능한 자료형에 쓸 수 있는 내장 함수입니다." },
+  ],
   questions: [
     {
       id: "1.3-1",

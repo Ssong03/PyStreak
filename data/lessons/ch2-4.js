@@ -2,6 +2,32 @@ export default {
   id: "2.4",
   chapterId: 2,
   title: "모듈과 패키지",
+  note: [
+    { type: "h", text: "모듈 = 파이썬 코드가 담긴 파일 하나" },
+    {
+      type: "p",
+      text: "mymath.py 하나가 곧 mymath 모듈입니다. import로 가져와서 '모듈이름.함수()'처럼 씁니다.",
+    },
+    {
+      type: "code",
+      code: "# mymath.py\npi = 3.14159\ndef area(r):\n    return pi * r * r\n\n# 사용하는 쪽\nimport mymath\nmymath.area(2)\n\nfrom mymath import area   # 접두사 없이 사용\narea(2)",
+    },
+    { type: "tip", text: "from mymath import * 는 모듈 안의 모든 걸 가져오지만, 이름 충돌 위험이 있어 실무에서는 권장하지 않습니다." },
+    { type: "h", text: "별칭(as)과 모듈 검색 경로" },
+    {
+      type: "code",
+      code: "import pandas as pd   # 관례적으로 이렇게 줄여씀\n\nimport sys\nsys.path   # 모듈을 찾는 경로 목록 (현재 폴더가 최우선)",
+    },
+    { type: "h", text: "패키지: 모듈들의 묶음" },
+    {
+      type: "list",
+      items: [
+        "패키지 = __init__.py가 있는 폴더 (모듈 여러 개를 묶은 단위)",
+        "mypkg.tools → mypkg 폴더 안의 tools.py 모듈",
+        "라이브러리 = 패키지들이 모인 더 큰 컬렉션",
+      ],
+    },
+  ],
   questions: [
     {
       id: "2.4-1",

@@ -2,6 +2,25 @@ export default {
   id: "2.5",
   chapterId: 2,
   title: "파일과 경로 다루기",
+  note: [
+    { type: "h", text: "with문으로 안전하게 열기" },
+    {
+      type: "p",
+      text: "with open(...) as f: 블록을 벗어나면 파일이 자동으로 닫힙니다. 예외가 나도 안전하게 닫히므로 항상 with를 씁니다.",
+    },
+    {
+      type: "code",
+      code: "with open('data.txt', 'r', encoding='utf-8') as f:\n    content = f.read()       # 전체를 문자열로\n    # 또는 for line in f: 로 한 줄씩 순회",
+    },
+    { type: "h", text: "파일 모드" },
+    { type: "list", items: ["'r': 읽기 (기본값)", "'w': 쓰기 (기존 내용 삭제)", "'a': 이어쓰기 (append)"] },
+    { type: "h", text: "pathlib: 경로를 객체로" },
+    {
+      type: "code",
+      code: "from pathlib import Path\np = Path('data') / 'file.csv'   # OS에 맞게 자동으로 경로 연결\nprint(p.stem, p.suffix)          # 'file' '.csv'\nlist(Path('data').glob('*.csv'))",
+    },
+    { type: "tip", text: "한글이 깨진다면 encoding='utf-8'을 빼먹지 않았는지 확인하세요." },
+  ],
   questions: [
     {
       id: "2.5-1",

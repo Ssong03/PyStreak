@@ -194,6 +194,41 @@ export function checkAnswer(question, userAnswer) {
   }
 }
 
+// 소단원 시작 전 보여주는 요약노트 렌더링. 블록 타입: h(소제목), p(문단),
+// code(코드 예시), list(글머리 목록), tip(강조 박스).
+export function renderNote(container, blocks) {
+  container.innerHTML = "";
+  (blocks || []).forEach((block) => {
+    switch (block.type) {
+      case "h":
+        container.appendChild(el("h3", "note-h", escapeHtml(block.text)));
+        break;
+      case "p":
+        container.appendChild(el("p", "note-p", escapeHtml(block.text)));
+        break;
+      case "code": {
+        const pre = el("pre", "q-code note-code");
+        pre.innerHTML = `<code>${highlightPython(block.code)}</code>`;
+        container.appendChild(pre);
+        break;
+      }
+      case "list": {
+        const ul = el("ul", "note-list");
+        block.items.forEach((item) => {
+          ul.appendChild(el("li", null, escapeHtml(item)));
+        });
+        container.appendChild(ul);
+        break;
+      }
+      case "tip":
+        container.appendChild(el("div", "note-tip", `💡 ${escapeHtml(block.text)}`));
+        break;
+      default:
+        break;
+    }
+  });
+}
+
 export function correctAnswerDisplay(question) {
   switch (question.type) {
     case "mcq":
