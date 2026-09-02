@@ -1,6 +1,7 @@
 // 커리큘럼 메타데이터: 챕터 -> 소단원
-// status: "ready"  => data/lessons/ 에 문제 파일이 있어 바로 학습 가능
-//         "locked" => 스킬트리에 "준비 중"으로 표시, 문제 파일 없음 (추후 추가 예정)
+// 챕터의 status: "ready" | "locked" — 소단원에 개별 status가 없을 때 쓰이는 기본값.
+// 소단원에 status를 직접 쓰면 챕터 기본값을 덮어씀 — 챕터를 통째로 열지 않고
+// 소단원 하나씩 채워나갈 때 사용 (예: locked 챕터 안에 ready 소단원 하나만 두기).
 export const CURRICULUM = [
   {
     id: 1,
@@ -40,7 +41,7 @@ export const CURRICULUM = [
     icon: "📂",
     status: "locked",
     units: [
-      { id: "3.1", title: "CSV/JSON 다루기" },
+      { id: "3.1", title: "CSV/JSON 다루기", status: "ready" },
       { id: "3.2", title: "웹 데이터 수집 (requests/API)" },
       { id: "3.3", title: "웹 스크래핑 기초" },
       { id: "3.4", title: "SQLite 데이터베이스 기초" },
@@ -156,8 +157,20 @@ export function findUnit(unitId) {
   return null;
 }
 
+// 소단원 자체 status가 있으면 그걸, 없으면 챕터의 기본 status를 따름.
+export function isUnitReady(chapter, unit) {
+  return (unit.status || chapter.status) === "ready";
+}
+
+// 챕터 헤더의 "준비 중" 배지는 그 챕터에 열린 소단원이 하나도 없을 때만 표시.
+export function isChapterFullyLocked(chapter) {
+  return !chapter.units.some((u) => isUnitReady(chapter, u));
+}
+
 export function allReadyUnitIds() {
-  return CURRICULUM.filter((c) => c.status === "ready").flatMap((c) =>
-    c.units.map((u) => u.id)
-  );
+  return CURRICULUM.flatMap((c) => c.units.filter((u) => isUnitReady(c, u)).map((u) => u.id));
+}
+
+export function allReadyUnits() {
+  return CURRICULUM.flatMap((c) => c.units.filter((u) => isUnitReady(c, u)));
 }

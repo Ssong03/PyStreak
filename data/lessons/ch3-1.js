@@ -1,0 +1,235 @@
+export default {
+  id: "3.1",
+  chapterId: 3,
+  title: "CSV/JSON 다루기",
+  note: [
+    {
+      title: "CSV 읽고 쓰기",
+      blocks: [
+        {
+          type: "p",
+          text: "CSV(Comma-Separated Values)는 각 행이 줄바꿈으로, 각 열이 콤마(,)로 구분된 가장 단순한 표 형식 파일입니다. 엑셀로도 열리고 어떤 언어에서도 다룰 수 있어 데이터 교환에 널리 쓰입니다.",
+        },
+        {
+          type: "code",
+          code: "import csv\n\nwith open('sales.csv', encoding='utf-8') as f:\n    reader = csv.reader(f)\n    header = next(reader)      # 첫 줄(헤더)을 따로 꺼냄\n    for row in reader:\n        print(row)               # row는 항상 문자열 리스트",
+        },
+        {
+          type: "p",
+          text: "csv.reader(f)는 파일을 한 줄씩 콤마 기준으로 나눠주는 '이터레이터'를 만듭니다. next(reader)를 한 번 호출하면 포인터가 한 줄 앞으로 이동하므로, 이 방법으로 헤더 줄만 따로 떼어낼 수 있습니다.",
+        },
+        { type: "h", text: "CSV로 저장하기" },
+        {
+          type: "code",
+          code: "with open('output.csv', 'w', newline='', encoding='utf-8') as f:\n    writer = csv.writer(f)\n    writer.writerow(['이름', '점수'])          # 한 줄 쓰기\n    writer.writerows([['민수', 90], ['지훈', 85]])  # 여러 줄 한번에",
+        },
+        { type: "tip", text: "CSV 파일에 쓸 때는 open()에 newline=''을 꼭 붙여야 윈도우에서 줄 사이에 빈 줄이 끼는 문제를 막을 수 있습니다." },
+      ],
+    },
+    {
+      title: "CSV 실전: 타입 변환과 정제",
+      blocks: [
+        {
+          type: "h", text: "CSV의 모든 값은 '문자열'이다",
+        },
+        {
+          type: "p",
+          text: "CSV는 데이터 타입을 구분하지 않는 구조라, 숫자로 보이는 값(90, 3.5)도 읽으면 전부 문자열 '90', '3.5'입니다. 계산하려면 직접 int()/float()로 변환해야 합니다.",
+        },
+        {
+          type: "code",
+          code: "with open('sales.csv', encoding='utf-8') as f:\n    reader = csv.reader(f)\n    next(reader)   # 헤더 건너뛰기\n    total = 0\n    for row in reader:\n        total += int(row[1])   # 문자열이라 int() 변환 필수\nprint(total)",
+        },
+        { type: "h", text: "열 이름으로 접근: DictReader" },
+        {
+          type: "p",
+          text: "csv.DictReader를 쓰면 각 행을 리스트가 아니라 {열이름: 값} 딕셔너리로 받아, row[1] 대신 row['점수']처럼 의미가 분명하게 접근할 수 있습니다.",
+        },
+        {
+          type: "code",
+          code: "with open('sales.csv', encoding='utf-8') as f:\n    reader = csv.DictReader(f)   # 첫 줄을 자동으로 key로 사용\n    for row in reader:\n        print(row['이름'], row['점수'])",
+        },
+        { type: "h", text: "지저분한 값 정리하기" },
+        {
+          type: "code",
+          code: "raw = '\\t1200 '\nclean = raw.strip()          # 앞뒤 공백/탭 제거\n# 또는 raw[1:] 처럼 슬라이싱으로 특정 위치의 문자만 제거하기도 함",
+        },
+        { type: "tip", text: "csv.reader()가 만든 객체는 next()가 되는 '이터레이터'입니다 — for문 순회 도중에 next()로 한 줄을 더 미리 가져올 수도 있습니다." },
+      ],
+    },
+    {
+      title: "JSON 기본",
+      blocks: [
+        {
+          type: "p",
+          text: "JSON(JavaScript Object Notation)은 파이썬 딕셔너리와 거의 똑같이 생긴 key-value 형식의 텍스트 데이터입니다. 웹 API가 데이터를 주고받을 때 가장 많이 쓰는 형식입니다.",
+        },
+        {
+          type: "code",
+          code: "import json\n\nwith open('profile.json', encoding='utf-8') as f:\n    data = json.load(f)     # 파일 -> 파이썬 객체(보통 dict)\n\nprint(data['name'], data['age'])",
+        },
+        { type: "h", text: "load vs loads (문자열 vs 파일)" },
+        {
+          type: "list",
+          items: [
+            "json.load(f) — 열린 파일 객체에서 읽기",
+            "json.loads(문자열) — 이미 메모리에 있는 JSON 문자열을 파싱 (s는 string)",
+            "json.dump(data, f) — 파이썬 객체를 파일에 저장",
+            "json.dumps(data) — 파이썬 객체를 JSON 문자열로 변환",
+          ],
+        },
+        {
+          type: "code",
+          code: "text = '{\"city\": \"서울\", \"temp\": 23.5}'\ndata = json.loads(text)     # 문자열 -> dict\nprint(data['city'])          # 서울\n\nback = json.dumps(data, ensure_ascii=False)   # dict -> 문자열\nprint(back)",
+        },
+        { type: "tip", text: "ensure_ascii=False를 안 붙이면 한글이 \\uc11c\\uc6b8 같은 유니코드 코드로 저장되어 사람이 읽기 어렵습니다." },
+      ],
+    },
+    {
+      title: "JSON ↔ 파이썬 타입 매핑",
+      blocks: [
+        {
+          type: "p",
+          text: "JSON은 자바스크립트에서 왔지만, 파이썬 자료형과 거의 1:1로 대응되어 json 모듈이 자동으로 변환해줍니다.",
+        },
+        {
+          type: "list",
+          items: [
+            "JSON Object { } → 파이썬 dict",
+            "JSON Array [ ] → 파이썬 list",
+            "JSON String \" \" → 파이썬 str",
+            "JSON Number → 파이썬 int 또는 float",
+            "JSON true/false → 파이썬 True/False",
+            "JSON null → 파이썬 None",
+          ],
+        },
+        { type: "h", text: "중첩된 JSON 다루기" },
+        {
+          type: "code",
+          code: "data = {\n    'store': '동네카페',\n    'menu': [\n        {'name': '라떼', 'price': 4500},\n        {'name': '아메리카노', 'price': 4000},\n    ],\n}\nprint(data['menu'][0]['name'])   # '라떼' — dict 안의 list 안의 dict",
+        },
+        { type: "h", text: "리스트 컴프리헨션과 함께 쓰기" },
+        {
+          type: "code",
+          code: "names = [item['name'] for item in data['menu']]\nprint(names)   # ['라떼', '아메리카노']",
+        },
+        { type: "tip", text: "JSON은 정형(2차원 표) 데이터가 아니라 '반정형' 데이터입니다 — 표로 바로 안 보이지만 구조를 알면 표로 변환하기 쉽습니다 (pandas의 json_normalize 등)." },
+      ],
+    },
+  ],
+  questions: [
+    {
+      id: "3.1-1",
+      type: "predict",
+      code: "import csv\nwith open('a.csv', 'w', newline='') as f:\n    w = csv.writer(f)\n    w.writerow(['name', 'age'])\n    w.writerow(['민지', 20])\n\nwith open('a.csv') as f:\n    r = csv.reader(f)\n    header = next(r)\n    print(header)",
+      prompt: "실행 결과는?",
+      choices: ["['name', 'age']", "['민지', '20']", "'name,age'", "오류 발생"],
+      answer: "['name', 'age']",
+      explanation: "next(r)은 첫 번째 줄(헤더)을 리스트로 반환합니다. csv.reader는 콤마 기준으로 이미 나눠서 리스트로 돌려줍니다.",
+    },
+    {
+      id: "3.1-2",
+      type: "mcq",
+      code: "import csv\nwith open('scores.csv') as f:\n    r = csv.reader(f)\n    next(r)\n    row = next(r)\n    print(type(row[0]))",
+      prompt: "CSV에서 읽은 값의 타입은? (첫 줄이 숫자처럼 보여도)",
+      choices: ["<class 'str'>", "<class 'int'>", "<class 'float'>", "<class 'list'>"],
+      answer: "<class 'str'>",
+      explanation: "csv 모듈은 모든 값을 문자열로 읽습니다. 숫자로 쓰려면 int()나 float()로 직접 변환해야 합니다.",
+    },
+    {
+      id: "3.1-3",
+      type: "fill",
+      code: "import csv\nwith open('out.csv', 'w', newline='') as f:\n    w = csv.____(f)\n    w.writerow(['a', 'b'])",
+      prompt: "CSV 파일에 쓰기 위한 객체를 만드는 csv 모듈의 함수 이름을 빈칸에 쓰세요.",
+      answer: "writer",
+      explanation: "csv.writer(파일객체)로 쓰기용 객체를 만들고, writerow()/writerows()로 데이터를 씁니다.",
+    },
+    {
+      id: "3.1-4",
+      type: "predict",
+      code: "import csv\nwith open('users.csv') as f:\n    reader = csv.DictReader(f)\n    for row in reader:\n        print(row['name'])\n        break",
+      prompt: "users.csv 첫 줄이 'name,age'이고 둘째 줄이 '하은,25'일 때 실행 결과는?",
+      choices: ["하은", "name", "['하은', '25']", "오류 발생"],
+      answer: "하은",
+      explanation: "DictReader는 첫 줄을 key로 사용해 각 행을 {'name': '하은', 'age': '25'} 형태로 만들어줍니다.",
+    },
+    {
+      id: "3.1-5",
+      type: "tf",
+      code: "import csv\nwith open('a.csv') as f:\n    r = csv.reader(f)\n    print(hasattr(r, '__next__'))",
+      prompt: "csv.reader()가 만든 객체는 next()를 호출할 수 있는 '이터레이터'다 - 참일까 거짓일까?",
+      answer: true,
+      explanation: "csv.reader의 결과는 이터레이터입니다. 그래서 next(reader)로 헤더 한 줄만 따로 꺼낼 수 있는 것입니다.",
+    },
+    {
+      id: "3.1-6",
+      type: "mcq",
+      code: "import json\ntext = '{\"a\": 1}'\ndata_from_string = json.loads(text)\n\nwith open('b.json') as f:\n    data_from_file = json.load(f)",
+      prompt: "문자열을 파싱할 땐 어떤 함수를, 열린 파일을 파싱할 땐 어떤 함수를 쓸까?",
+      choices: ["loads / load", "load / loads", "parse / read", "loads / loads"],
+      answer: "loads / load",
+      explanation: "이름 끝의 's'는 string을 뜻합니다: loads(문자열), load(파일). dump 계열도 마찬가지로 dumps(문자열로)/dump(파일로) 입니다.",
+    },
+    {
+      id: "3.1-7",
+      type: "predict",
+      code: "import json\ntext = '{\"city\": \"부산\", \"population\": 3300000}'\ndata = json.loads(text)\nprint(type(data), data['population'])",
+      prompt: "JSON 문자열을 파싱한 결과의 타입과 값은?",
+      choices: ["<class 'dict'> 3300000", "<class 'str'> 3300000", "<class 'dict'> '3300000'", "오류 발생"],
+      answer: "<class 'dict'> 3300000",
+      explanation: "JSON Object는 dict로, JSON Number는 int/float로 자동 변환됩니다 — CSV와 달리 문자열로만 오지 않습니다.",
+    },
+    {
+      id: "3.1-8",
+      type: "mcq",
+      code: "# JSON: {\"active\": true, \"score\": null}\n# 파이썬으로 변환하면?",
+      prompt: "JSON의 true와 null은 파이썬에서 각각 무엇이 될까?",
+      choices: ["True, None", "true, null", "1, None", "'true', 'null'"],
+      answer: "True, None",
+      explanation: "JSON true/false → 파이썬 True/False, JSON null → 파이썬 None으로 자동 매핑됩니다.",
+    },
+    {
+      id: "3.1-9",
+      type: "fill",
+      code: "import json\ndata = {'name': '민수', 'score': 90}\ntext = json.____(data, ensure_ascii=False)\nprint(text)  # '{\"name\": \"민수\", \"score\": 90}'",
+      prompt: "파이썬 딕셔너리를 JSON 문자열로 바꾸는 함수 이름을 빈칸에 쓰세요.",
+      answer: "dumps",
+      explanation: "json.dumps(객체)는 파이썬 객체를 JSON 형식의 문자열로 바꿉니다 (dump + string의 s).",
+    },
+    {
+      id: "3.1-10",
+      type: "predict",
+      code: "data = {\n    'class': '3학년 2반',\n    'students': [\n        {'name': '도윤', 'score': 88},\n        {'name': '서연', 'score': 95},\n    ],\n}\nprint(data['students'][1]['name'])",
+      prompt: "중첩된 JSON(딕셔너리+리스트) 구조에서 실행 결과는?",
+      choices: ["서연", "도윤", "['서연']", "오류 발생"],
+      answer: "서연",
+      explanation: "data['students']로 리스트를 얻고, [1]로 두 번째 원소(딕셔너리)를 얻은 뒤, ['name']으로 값을 꺼냅니다.",
+    },
+    {
+      id: "3.1-11",
+      type: "order",
+      prompt: "CSV 파일을 열어 헤더를 건너뛰고 각 행의 두 번째 값 합계를 구하는 코드를 순서대로 배치하세요.",
+      lines: [
+        "with open('sales.csv', encoding='utf-8') as f:",
+        "    reader = csv.reader(f)",
+        "    next(reader)",
+        "    total = sum(int(row[1]) for row in reader)",
+      ],
+      explanation: "파일을 열고 reader를 만든 뒤, next()로 헤더를 건너뛰고, 나머지 행을 순회하며 int로 변환해 합산합니다.",
+    },
+    {
+      id: "3.1-12",
+      type: "mcq",
+      code: "with open('한글파일.csv', encoding='utf-8') as f:\n    content = f.read()\n# 만약 이 파일이 cp949로 저장되어 있었다면?",
+      prompt: "파일이 실제로는 다른 인코딩으로 저장돼 있는데 잘못된 encoding으로 열면?",
+      choices: [
+        "글자가 깨지거나 UnicodeDecodeError 발생",
+        "자동으로 올바른 인코딩을 찾아줌",
+        "항상 정상적으로 읽힘",
+        "파일이 삭제됨",
+      ],
+      answer: "글자가 깨지거나 UnicodeDecodeError 발생",
+      explanation: "인코딩이 실제 저장 방식과 다르면 한글이 깨지거나 디코딩 오류가 납니다. cp949/utf-8을 번갈아 시도해보는 게 실무의 흔한 해결법입니다.",
+    },
+  ],
+};

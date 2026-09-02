@@ -1,4 +1,4 @@
-import { CURRICULUM, findUnit } from "./curriculum.js";
+import { CURRICULUM, findUnit, isUnitReady, isChapterFullyLocked, allReadyUnits } from "./curriculum.js";
 import {
   getState,
   initState,
@@ -109,13 +109,13 @@ function renderHome() {
       "div",
       "chapter-header",
       `<span class="chapter-icon">${chapter.icon}</span> ${chapter.id}. ${chapter.title}` +
-        (chapter.status === "locked" ? ' <span class="soon">준비 중</span>' : "")
+        (isChapterFullyLocked(chapter) ? ' <span class="soon">준비 중</span>' : "")
     );
     chSection.appendChild(chHeader);
 
     const unitGrid = el("div", "unit-grid");
     chapter.units.forEach((unit) => {
-      const locked = chapter.status === "locked";
+      const locked = !isUnitReady(chapter, unit);
       const done = isUnitCompleted(unit.id);
       const node = el(
         "a",
@@ -405,7 +405,7 @@ function renderStats() {
   root.innerHTML = "";
   root.appendChild(headerBar());
   const totalUnits = CURRICULUM.flatMap((c) => c.units).length;
-  const readyUnits = CURRICULUM.filter((c) => c.status === "ready").flatMap((c) => c.units);
+  const readyUnits = allReadyUnits();
   const doneCount = readyUnits.filter((u) => isUnitCompleted(u.id)).length;
 
   const main = el("div", "screen stats");
