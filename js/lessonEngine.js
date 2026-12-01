@@ -80,7 +80,32 @@ function highlightSQLPlain(segment) {
 
 // 문제/노트마다 lang을 지정할 수 있음 (기본 python)
 export function highlightCode(code, lang) {
-  return lang === "sql" ? highlightSQL(code) : highlightPython(code);
+  if (lang === "sql") return highlightSQL(code);
+  if (lang === "js") return highlightJS(code);
+  if (lang === "text") return escapeHtml(code); // 함수 종속·스케줄 등 일반 텍스트
+  return highlightPython(code);
+}
+
+// 몽고DB 쉘(JavaScript) 하이라이터: 주석(//) -> 문자열 -> 키워드/연산자($gt 등) -> 숫자
+const JS_KEYWORDS = /\b(db|use|show|true|false|null|var|let|const|new|function|return)\b/g;
+export function highlightJS(code) {
+  const escaped = escapeHtml(code);
+  const pattern = /(\/\/[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g;
+  let lastIndex = 0;
+  let m;
+  let out = "";
+  const plain = (seg) =>
+    seg
+      .replace(JS_KEYWORDS, '<span class="tok-kw">$1</span>')
+      .replace(/(\$[a-zA-Z]+)/g, '<span class="tok-kw">$1</span>')
+      .replace(/(^|[^\w&#\uAC00-\uD7A3])(\d+\.?\d*)\b/g, '$1<span class="tok-num">$2</span>');
+  while ((m = pattern.exec(escaped)) !== null) {
+    out += plain(escaped.slice(lastIndex, m.index));
+    if (m[1]) out += `<span class="tok-comment">${m[1]}</span>`;
+    else out += `<span class="tok-string">${m[2]}</span>`;
+    lastIndex = pattern.lastIndex;
+  }
+  return out + plain(escaped.slice(lastIndex));
 }
 
 // 데이터 표 렌더링: { caption, headers: [...], rows: [[...], ...] } — null은 회색 NULL로 표시

@@ -9,9 +9,13 @@ import {
   resetAll,
   getReviewQueue,
   getCurrentUserId,
+  removeFromReview,
+  getLessonProgress,
+  saveLessonProgress,
+  clearLessonProgress,
   DAILY_GOAL,
 } from "./state.js";
-import { renderQuestion, correctAnswerDisplay, renderNote } from "./lessonEngine.js";
+import { renderQuestion, correctAnswerDisplay, renderNote, highlightCode, renderTable } from "./lessonEngine.js";
 import {
   getSavedUid,
   saveUid,
@@ -74,7 +78,7 @@ function bottomNav(active) {
   const nav = el("div", "bottomnav");
   const items = [
     { id: "home", label: "🏠 홈", href: "#/home" },
-    { id: "review", label: "🔁 복습", href: "#/review" },
+    { id: "wrong", label: "📒 오답노트", href: "#/wrong" },
     { id: "leaderboard", label: "🏆 순위", href: "#/leaderboard" },
     { id: "stats", label: "📊 통계", href: "#/stats" },
   ];
@@ -97,9 +101,9 @@ function renderHome() {
     const card = el(
       "a",
       "review-card",
-      `🔁 복습하기 <span class="badge">${reviewCount}개 대기중</span>`
+      `📒 오답노트 <span class="badge">${reviewCount}문제</span>`
     );
-    card.href = "#/review";
+    card.href = "#/wrong";
     main.appendChild(card);
   }
 
@@ -117,11 +121,13 @@ function renderHome() {
     chapter.units.forEach((unit) => {
       const locked = !isUnitReady(chapter, unit);
       const done = isUnitCompleted(unit.id);
+      const prog = locked ? null : getLessonProgress(unit.id);
       const node = el(
         "a",
         "unit-node" + (locked ? " locked" : "") + (done ? " done" : ""),
         `<span class="unit-id">${unit.id}</span><span class="unit-title">${unit.title}</span>` +
-          (done ? '<span class="check">✓</span>' : "")
+          (prog ? `<span class="resume-badge">이어서 ${progressLabel(prog)}</span>` : "") +
+          (done && !prog ? '<span class="check">✓</span>' : "")
       );
       if (locked) {
         node.href = "javascript:void(0)";
@@ -139,28 +145,73 @@ function renderHome() {
   root.appendChild(bottomNav("home"));
 }
 
-function renderLessonComplete(unitTitle, correct, total, xpGained) {
+function progressLabel(prog) {
+  if (prog.phase === "retry") return `· 오답 ${prog.retry.length}개`;
+  return `${Math.min(prog.idx + 1, prog.total)}/${prog.total}`;
+}
+
+function renderLessonComplete(unitTitle, correct, total, xpGained, opts = {}) {
   root.innerHTML = "";
   const main = el("div", "screen complete");
   const pct = Math.round((correct / total) * 100);
+  const wrongNow = getReviewQueue().length;
   main.innerHTML = `
     <div class="complete-emoji">${pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪"}</div>
-    <h2>${unitTitle} 완료!</h2>
+    <h2>${escapeHtml(unitTitle)} 완료!</h2>
     <div class="complete-stats">
-      <div>정답 ${correct}/${total} (${pct}%)</div>
+      <div>처음 푼 정답 ${correct}/${total} (${pct}%)</div>
       <div>+${xpGained} XP 획득</div>
+      ${wrongNow ? `<div class="complete-sub">📒 오답노트에 ${wrongNow}문제가 있어요</div>` : ""}
     </div>
   `;
   const btn = el("a", "btn btn-primary", "홈으로");
   btn.href = "#/home";
   main.appendChild(btn);
+  if (wrongNow) {
+    const w = el("a", "btn btn-secondary complete-btn2", "📒 오답노트 보기");
+    w.href = opts.wrongHref || "#/wrong";
+    main.appendChild(w);
+  }
   root.appendChild(main);
 }
 
+/**
+ * 문제 풀이 세션
+ * opts.mode: "lesson"(기본 — 진행 위치 저장·이어 풀기) | "review"(오답노트 다시 풀기)
+ * opts.resume: 저장된 진행 상태 (lesson 모드)
+ * 흐름: 본 문제를 순서대로 → 틀린 문제는 모아 뒀다가 끝에 '다시 풀기'(맞힐 때까지 반복)
+ * 점수(완료 %)는 처음 풀었을 때 기준
+ */
 function runLessonSession(questions, unitId, unitTitle, opts = {}) {
+  const mode = opts.mode || "lesson";
+  const saved = mode === "lesson" ? opts.resume : null;
+  const byId = new Map(questions.map((q) => [q.id, q]));
+
+  let phase = saved?.phase === "retry" ? "retry" : "main";
+  let idx = saved ? Math.min(saved.idx || 0, questions.length) : 0;
+  // 문제가 추가·수정되어 순서가 바뀌었으면 저장해 둔 문제 id로 위치를 다시 찾음
+  if (saved?.curId && questions[idx]?.id !== saved.curId) {
+    const found = questions.findIndex((q) => q.id === saved.curId);
+    if (found !== -1) idx = found;
+  }
+  let correctCount = saved?.correct || 0;
+  let totalXP = saved?.xp || 0;
+  let retry = (saved?.retry || []).map((id) => byId.get(id)).filter(Boolean);
+
   root.innerHTML = "";
-  const header = headerBar();
-  root.appendChild(header);
+  root.appendChild(headerBar());
+
+  const toolbar = el("div", "lesson-toolbar");
+  const homeBtn = el("button", "tool-btn", mode === "review" ? "📒 오답노트" : "🏠 홈");
+  homeBtn.type = "button";
+  homeBtn.addEventListener("click", () => location.assign(mode === "review" ? opts.backHref || "#/wrong" : "#/home"));
+  toolbar.appendChild(homeBtn);
+  const counter = el("div", "tool-counter");
+  toolbar.appendChild(counter);
+  const noteBtn = el("button", "tool-btn", "📖 개념 보기");
+  noteBtn.type = "button";
+  toolbar.appendChild(noteBtn);
+  root.appendChild(toolbar);
 
   const progressWrap = el("div", "progress-wrap");
   const progressBar = el("div", "progress-bar");
@@ -170,19 +221,108 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
   const qContainer = el("div", "screen lesson");
   root.appendChild(qContainer);
 
-  let idx = 0;
-  let correctCount = 0;
-  let totalXP = 0;
+  function current() {
+    return phase === "main" ? questions[idx] : retry[0];
+  }
+
+  function save() {
+    if (mode !== "lesson") return;
+    saveLessonProgress(unitId, {
+      phase,
+      idx,
+      curId: questions[idx]?.id || null,
+      correct: correctCount,
+      xp: totalXP,
+      retry: retry.map((q) => q.id),
+      total: questions.length,
+      updated: Date.now(),
+    });
+  }
+
+  function unitOf(q) {
+    return opts.reviewUnitId?.(q) || unitId;
+  }
+
+  // 개념 보기: 지금 문제의 소단원 노트로 이동 (진행 위치는 저장되어 있어 '문제로 돌아가기'로 복귀)
+  noteBtn.addEventListener("click", () => {
+    const q = current();
+    const u = q ? unitOf(q) : unitId;
+    if (mode === "lesson") save();
+    location.assign(`#/note/${u}`);
+  });
+
+  function updateBars() {
+    if (phase === "main") {
+      counter.textContent = `${Math.min(idx + 1, questions.length)} / ${questions.length}`;
+      progressBar.style.width = `${(idx / questions.length) * 100}%`;
+      progressBar.classList.remove("retry");
+    } else {
+      counter.textContent = `🔁 틀린 문제 다시 풀기 · 남은 ${retry.length}개`;
+      progressBar.style.width = "100%";
+      progressBar.classList.add("retry");
+    }
+  }
+
+  function isFinished() {
+    return (phase === "main" && idx >= questions.length && retry.length === 0) || (phase === "retry" && retry.length === 0);
+  }
 
   function showQuestion() {
-    progressBar.style.width = `${(idx / questions.length) * 100}%`;
-    const q = questions[idx];
+    if (phase === "main" && idx >= questions.length) {
+      if (retry.length) {
+        phase = "retry";
+        save();
+        return showRetryIntro();
+      }
+      return finish();
+    }
+    if (phase === "retry" && retry.length === 0) return finish();
+    updateBars();
+    const q = current();
+    window.scrollTo(0, 0);
     renderQuestion(qContainer, q, (correct, userAnswer, extraHtml) => {
-      totalXP += recordAnswer(opts.reviewUnitId?.(q) || unitId, q.id, correct);
-      if (correct) correctCount++;
+      if (phase === "main") {
+        totalXP += recordAnswer(unitOf(q), q.id, correct, mode === "review" ? "review" : "normal");
+        if (correct) correctCount++;
+        else retry.push(q);
+        idx++;
+      } else {
+        totalXP += recordAnswer(unitOf(q), q.id, correct, "retry");
+        retry.shift();
+        if (!correct) retry.push(q);
+      }
+      save();
       refreshHeaderBar();
       showFeedback(q, correct, extraHtml);
     });
+  }
+
+  function showRetryIntro() {
+    updateBars();
+    qContainer.innerHTML = "";
+    const box = el(
+      "div",
+      "retry-intro",
+      `<div class="retry-emoji">🔁</div>
+       <h3>틀린 문제 ${retry.length}개를 다시 풀어볼게요</h3>
+       <p>맞힐 때까지 끝에 다시 나와요. 점수는 처음 푼 결과로 계산되고, 틀렸던 문제는 📒 오답노트에도 저장돼 있어요.</p>`
+    );
+    const go = el("button", "btn btn-primary", "다시 풀기 시작");
+    go.type = "button";
+    go.addEventListener("click", showQuestion);
+    box.appendChild(go);
+    qContainer.appendChild(box);
+  }
+
+  function finish() {
+    progressBar.style.width = "100%";
+    if (mode === "lesson") {
+      clearLessonProgress(unitId);
+      const pct = Math.round((correctCount / questions.length) * 100);
+      completeUnit(unitId, pct);
+    }
+    if (opts.onComplete) opts.onComplete(correctCount, questions.length, totalXP);
+    else renderLessonComplete(unitTitle, correctCount, questions.length, totalXP);
   }
 
   function showFeedback(q, correct, extraHtml = "") {
@@ -190,7 +330,9 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
     // 코드 작성 문제는 맞아도 모범 답안을 보여줌 (내 코드와 비교해 보도록)
     const showAnswer = !correct || q.type === "code";
     fb.innerHTML = `
-      <div class="feedback-title">${correct ? "정답이에요! ✅" : "아쉬워요 ❌"}</div>
+      <div class="feedback-title">${correct ? "정답이에요! ✅" : "아쉬워요 ❌"}${
+        !correct && phase === "main" ? '<span class="feedback-note">끝에 다시 나와요 · 오답노트 저장</span>' : ""
+      }</div>
       ${
         showAnswer
           ? `<div class="feedback-answer">${q.type === "code" ? "모범 답안:" : "정답:"} <code>${escapeHtml(
@@ -210,37 +352,41 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
           : ""
       }
     `;
-    const nextBtn = el("button", "btn btn-primary", idx + 1 < questions.length ? "다음" : "완료");
+    let label = "다음";
+    if (isFinished()) label = "완료";
+    else if (phase === "main" && idx >= questions.length) label = "틀린 문제 다시 풀기 →";
+    const nextBtn = el("button", "btn btn-primary", label);
     nextBtn.type = "button";
     fb.appendChild(nextBtn);
     qContainer.appendChild(fb);
-    nextBtn.addEventListener("click", () => {
-      idx++;
-      if (idx < questions.length) {
-        showQuestion();
-      } else {
-        progressBar.style.width = "100%";
-        if (opts.onComplete) {
-          opts.onComplete(correctCount, questions.length, totalXP);
-        } else {
-          const pct = Math.round((correctCount / questions.length) * 100);
-          completeUnit(unitId, pct);
-          renderLessonComplete(unitTitle, correctCount, questions.length, totalXP);
-        }
-      }
-    });
+    nextBtn.addEventListener("click", showQuestion);
   }
 
   showQuestion();
 }
 
 function escapeHtml(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-async function renderNoteScreen(unitId, pageIdx = 0) {
+// 노트에서 마지막으로 본 페이지 (이 기기에서만 기억하는 편의 기능)
+function getNotePage(unitId) {
+  try {
+    return Number(localStorage.getItem(`pystreak_notepage_${unitId}`)) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+function setNotePage(unitId, i) {
+  try {
+    localStorage.setItem(`pystreak_notepage_${unitId}`, String(i));
+  } catch (e) {}
+}
+
+async function renderNoteScreen(unitId, pageIdx) {
   const found = findUnit(unitId);
   if (!found) return location.assign("#/home");
+  if (pageIdx === undefined) pageIdx = getNotePage(unitId);
   root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
   const mod = await loadUnitModule(unitId);
   const rawNote = mod.note && mod.note.length ? mod.note : null;
@@ -251,6 +397,8 @@ async function renderNoteScreen(unitId, pageIdx = 0) {
       : [{ title: found.unit.title, blocks: rawNote }]
     : null;
   const idx = pages ? Math.max(0, Math.min(pageIdx, pages.length - 1)) : 0;
+  setNotePage(unitId, idx);
+  const prog = getLessonProgress(unitId);
 
   root.innerHTML = "";
   root.appendChild(headerBar());
@@ -261,16 +409,27 @@ async function renderNoteScreen(unitId, pageIdx = 0) {
     "note-title-row",
     `<div class="note-title">${escapeHtml(unitId)} ${escapeHtml(found.unit.title)}</div>`
   );
-  const skipLink = el("a", "note-skip-link", "바로 풀기 →");
-  skipLink.href = `#/lesson/${unitId}`;
-  titleRow.appendChild(skipLink);
+  const homeLink = el("a", "note-skip-link", "🏠 홈");
+  homeLink.href = "#/home";
+  titleRow.appendChild(homeLink);
   main.appendChild(titleRow);
+
+  // 풀던 문제가 있으면 맨 위에 '문제로 돌아가기'
+  if (prog) {
+    const banner = el(
+      "div",
+      "resume-banner",
+      `<div>📍 ${prog.phase === "retry" ? `틀린 문제 다시 풀기 중 (남은 ${prog.retry.length}개)` : `${Math.min(prog.idx + 1, prog.total)}번 문제를 풀던 중이에요 (전체 ${prog.total}문제)`}</div>`
+    );
+    const back = el("a", "btn btn-primary resume-btn", "↩ 문제로 돌아가기");
+    back.href = `#/lesson/${unitId}`;
+    banner.appendChild(back);
+    main.appendChild(banner);
+  }
 
   if (!pages) {
     main.appendChild(el("p", "note-p", "이 소단원은 요약노트가 아직 없어요. 바로 문제를 풀어보세요."));
-    const startBtn = el("a", "btn btn-primary note-start-btn", "📝 문제 풀기 시작");
-    startBtn.href = `#/lesson/${unitId}`;
-    main.appendChild(startBtn);
+    appendStartButtons(main, unitId, prog);
     root.appendChild(main);
     return;
   }
@@ -291,6 +450,8 @@ async function renderNoteScreen(unitId, pageIdx = 0) {
     main.appendChild(
       el("div", "note-page-indicator", `${idx + 1} / ${pages.length} 페이지 — ${escapeHtml(pages[idx].title)}`)
     );
+    // 선택된 탭이 보이도록 가로 스크롤
+    setTimeout(() => tabs.querySelector(".active")?.scrollIntoView({ inline: "center", block: "nearest" }), 0);
   }
 
   const noteBody = el("div", "note-body");
@@ -301,22 +462,46 @@ async function renderNoteScreen(unitId, pageIdx = 0) {
   if (idx > 0) {
     const prevBtn = el("button", "btn btn-secondary note-nav-btn", "← 이전 페이지");
     prevBtn.type = "button";
-    prevBtn.addEventListener("click", () => renderNoteScreen(unitId, idx - 1));
+    prevBtn.addEventListener("click", () => {
+      renderNoteScreen(unitId, idx - 1);
+      window.scrollTo(0, 0);
+    });
     navRow.appendChild(prevBtn);
   }
   if (idx < pages.length - 1) {
     const nextBtn = el("button", "btn btn-primary note-nav-btn", "다음 페이지 →");
     nextBtn.type = "button";
-    nextBtn.addEventListener("click", () => renderNoteScreen(unitId, idx + 1));
+    nextBtn.addEventListener("click", () => {
+      renderNoteScreen(unitId, idx + 1);
+      window.scrollTo(0, 0);
+    });
     navRow.appendChild(nextBtn);
   }
   if (navRow.children.length) main.appendChild(navRow);
 
-  const startBtn = el("a", "btn btn-primary note-start-btn", "📝 문제 풀기 시작");
-  startBtn.href = `#/lesson/${unitId}`;
-  main.appendChild(startBtn);
-
+  appendStartButtons(main, unitId, prog);
   root.appendChild(main);
+}
+
+function appendStartButtons(main, unitId, prog) {
+  if (prog) {
+    const cont = el("a", "btn btn-primary note-start-btn", `▶ 이어서 풀기 (${progressLabel(prog)})`);
+    cont.href = `#/lesson/${unitId}`;
+    main.appendChild(cont);
+    const restart = el("button", "btn btn-secondary note-restart-btn", "처음부터 다시 풀기");
+    restart.type = "button";
+    restart.addEventListener("click", () => {
+      if (confirm("진행 위치를 지우고 1번 문제부터 다시 풀까요? (오답노트는 그대로 남아요)")) {
+        clearLessonProgress(unitId);
+        location.assign(`#/lesson/${unitId}`);
+      }
+    });
+    main.appendChild(restart);
+  } else {
+    const startBtn = el("a", "btn btn-primary note-start-btn", "📝 문제 풀기 시작");
+    startBtn.href = `#/lesson/${unitId}`;
+    main.appendChild(startBtn);
+  }
 }
 
 async function renderLesson(unitId) {
@@ -324,47 +509,186 @@ async function renderLesson(unitId) {
   if (!found) return location.assign("#/home");
   root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
   const questions = await loadUnitQuestions(unitId);
-  runLessonSession(questions, unitId, `${unitId} ${found.unit.title}`);
+  runLessonSession(questions, unitId, `${unitId} ${found.unit.title}`, { resume: getLessonProgress(unitId) });
 }
 
-async function renderReview() {
+// ---------------------------------------------------------------- 오답노트
+// 챕터 = 폴더, 그 안에 소단원별 오답 목록. 각 문제는 정답·해설·개념을 다시 볼 수 있고,
+// 폴더/소단원 단위로 다시 풀기 가능 (맞히면 오답노트에서 빠짐)
+async function loadWrongItems() {
   const queue = getReviewQueue();
-  if (queue.length === 0) {
-    root.innerHTML = "";
-    root.appendChild(headerBar());
-    const main = el(
-      "div",
-      "screen home",
-      `<div class="empty-state">🎉 복습할 문제가 없어요!<br/>오답이 생기면 여기 쌓여요.</div>`
-    );
-    root.appendChild(main);
-    root.appendChild(bottomNav("review"));
+  const byUnit = {};
+  queue.forEach((e) => (byUnit[e.unitId] = byUnit[e.unitId] || []).push(e));
+  const items = [];
+  const orphans = [];
+  for (const unitId of Object.keys(byUnit)) {
+    const found = findUnit(unitId);
+    let all = [];
+    try {
+      all = found ? await loadUnitQuestions(unitId) : [];
+    } catch (e) {
+      all = [];
+    }
+    const map = new Map(all.map((q) => [q.id, q]));
+    byUnit[unitId].forEach((e) => {
+      const q = map.get(e.questionId);
+      if (q && found) items.push({ entry: e, q, unitId, chapter: found.chapter, unit: found.unit });
+      else orphans.push(e.key);
+    });
+  }
+  if (orphans.length) removeFromReview(orphans); // 문제 개편으로 없어진 문제는 정리
+  return items;
+}
+
+function startWrongPractice(items, backHref) {
+  const qs = items.map((it) => it.q);
+  const qToUnit = new Map(items.map((it) => [it.q, it.unitId]));
+  runLessonSession(qs, null, "오답 다시 풀기", {
+    mode: "review",
+    backHref,
+    reviewUnitId: (q) => qToUnit.get(q),
+    onComplete: (correct, total, xp) => renderLessonComplete("오답 다시 풀기", correct, total, xp, { wrongHref: backHref }),
+  });
+}
+
+function renderQuestionStatic(q) {
+  const box = el("div", "wrong-detail");
+  const lang = q.lang || "python";
+  if (q.code && q.type !== "order") {
+    const pre = el("pre", "q-code");
+    pre.innerHTML = `<code>${highlightCode(q.code, lang)}</code>`;
+    box.appendChild(pre);
+  }
+  (q.tables || []).forEach((t) => box.appendChild(renderTable(t)));
+  if (q.type === "mcq" || q.type === "predict") {
+    const ul = el("div", "wrong-choices");
+    q.choices.forEach((c) => {
+      ul.appendChild(el("div", "wrong-choice" + (c === q.answer ? " right" : ""), (c === q.answer ? "✓ " : "") + escapeHtml(String(c))));
+    });
+    box.appendChild(ul);
+  } else {
+    const label = q.type === "code" ? "모범 답안" : q.type === "order" ? "올바른 순서" : "정답";
+    box.appendChild(el("div", "feedback-answer", `${label}: <code>${escapeHtml(String(correctAnswerDisplay(q)))}</code>`));
+  }
+  if (q.explanation)
+    box.appendChild(el("div", "feedback-explain", `<div class="feedback-label">🔎 해설</div>${escapeHtml(q.explanation)}`));
+  if (q.concept)
+    box.appendChild(el("div", "feedback-concept", `<div class="feedback-label">📘 개념 정리</div>${escapeHtml(q.concept)}`));
+  return box;
+}
+
+async function renderWrongNote(chapterId) {
+  root.innerHTML = "";
+  root.appendChild(headerBar());
+  const main = el("div", "screen home wrong-note");
+  main.innerHTML = `<div class="loading">불러오는 중…</div>`;
+  root.appendChild(main);
+  root.appendChild(bottomNav("wrong"));
+
+  const items = await loadWrongItems();
+  main.innerHTML = "";
+
+  if (!items.length) {
+    main.innerHTML = `<div class="empty-state">🎉 오답노트가 비어 있어요!<br/>틀린 문제가 생기면 챕터별 폴더에 모여요.</div>`;
     return;
   }
-  root.innerHTML = `<div class="screen loading">불러오는 중…</div>`;
 
-  const byUnit = {};
-  queue.forEach((q) => {
-    (byUnit[q.unitId] = byUnit[q.unitId] || []).push(q.questionId);
-  });
-
-  const questions = [];
-  const qToUnit = new Map();
-  for (const unitId of Object.keys(byUnit)) {
-    const all = await loadUnitQuestions(unitId);
-    all
-      .filter((q) => byUnit[unitId].includes(q.id))
-      .forEach((q) => {
-        questions.push(q);
-        qToUnit.set(q, unitId);
-      });
+  // 폴더 목록
+  if (!chapterId) {
+    main.appendChild(el("div", "wrong-title", `📒 오답노트 <span class="badge">${items.length}문제</span>`));
+    main.appendChild(el("p", "note-p", "챕터별 폴더에 틀린 문제가 모여요. 폴더를 열어 정답·해설·개념을 다시 보고, 다시 풀어서 맞히면 오답노트에서 빠져요."));
+    const allBtn = el("button", "btn btn-primary", `🔁 전체 오답 다시 풀기 (${items.length})`);
+    allBtn.type = "button";
+    allBtn.addEventListener("click", () => startWrongPractice(items, "#/wrong"));
+    main.appendChild(allBtn);
+    CURRICULUM.forEach((ch) => {
+      const its = items.filter((it) => it.chapter === ch);
+      if (!its.length) return;
+      const units = [...new Set(its.map((it) => it.unitId))];
+      const card = el(
+        "a",
+        "wrong-folder",
+        `<div class="folder-icon">📁</div><div class="folder-body"><div class="folder-name">${ch.icon} ${escapeHtml(
+          ch.hideId ? ch.title : `${ch.id}. ${ch.title}`
+        )}</div><div class="folder-sub">${units.length}개 소단원 · ${its.length}문제</div></div><div class="folder-count">${its.length}</div>`
+      );
+      card.href = `#/wrong/${encodeURIComponent(ch.id)}`;
+      main.appendChild(card);
+    });
+    return;
   }
 
-  runLessonSession(questions, null, "복습", {
-    reviewUnitId: (q) => qToUnit.get(q),
-    onComplete: (correct, total, xp) => {
-      renderLessonComplete("복습", correct, total, xp);
-    },
+  // 폴더 안: 소단원별 목록
+  const ch = CURRICULUM.find((c) => String(c.id) === decodeURIComponent(chapterId));
+  const its = ch ? items.filter((it) => it.chapter === ch) : [];
+  const back = el("a", "wrong-back", "← 폴더 목록");
+  back.href = "#/wrong";
+  main.appendChild(back);
+  if (!ch || !its.length) {
+    main.appendChild(el("div", "empty-state", "이 폴더에 남은 오답이 없어요 🎉"));
+    return;
+  }
+  const backHref = `#/wrong/${encodeURIComponent(ch.id)}`;
+  main.appendChild(el("div", "wrong-title", `📁 ${ch.icon} ${escapeHtml(ch.hideId ? ch.title : `${ch.id}. ${ch.title}`)}`));
+  const folderBtn = el("button", "btn btn-primary", `🔁 이 폴더 오답 다시 풀기 (${its.length})`);
+  folderBtn.type = "button";
+  folderBtn.addEventListener("click", () => startWrongPractice(its, backHref));
+  main.appendChild(folderBtn);
+
+  ch.units.forEach((u) => {
+    const uits = its.filter((it) => it.unitId === u.id);
+    if (!uits.length) return;
+    const sec = el("div", "wrong-unit");
+    const head = el("div", "wrong-unit-head", `<span>${escapeHtml(u.id)} ${escapeHtml(u.title)}</span><span class="badge">${uits.length}</span>`);
+    sec.appendChild(head);
+    const row = el("div", "wrong-unit-actions");
+    const redo = el("button", "btn-mini run", "🔁 이 단원 다시 풀기");
+    redo.type = "button";
+    redo.addEventListener("click", () => startWrongPractice(uits, backHref));
+    const study = el("a", "btn-mini", "📖 개념 보기");
+    study.href = `#/note/${u.id}`;
+    row.appendChild(redo);
+    row.appendChild(study);
+    sec.appendChild(row);
+
+    uits.forEach((it) => {
+      const item = el("div", "wrong-item");
+      const firstLine = String(it.q.prompt).split("\n")[0];
+      const summary = el(
+        "button",
+        "wrong-item-head",
+        `<span class="wrong-q">${escapeHtml(firstLine)}</span><span class="wrong-meta">✗ ${it.entry.wrongCount || 1}회</span>`
+      );
+      summary.type = "button";
+      const body = el("div", "wrong-item-body hidden");
+      summary.addEventListener("click", () => {
+        if (!body.dataset.filled) {
+          body.appendChild(el("div", "q-prompt wrong-full", escapeHtml(it.q.prompt)));
+          body.appendChild(renderQuestionStatic(it.q));
+          const acts = el("div", "wrong-unit-actions");
+          const one = el("button", "btn-mini run", "🔁 이 문제 다시 풀기");
+          one.type = "button";
+          one.addEventListener("click", () => startWrongPractice([it], backHref));
+          const ok = el("button", "btn-mini", "✓ 이해했어요 (오답노트에서 빼기)");
+          ok.type = "button";
+          ok.addEventListener("click", () => {
+            removeFromReview(it.entry.key);
+            item.remove();
+            if (!sec.querySelector(".wrong-item")) sec.remove();
+            refreshHeaderBar();
+          });
+          acts.appendChild(one);
+          acts.appendChild(ok);
+          body.appendChild(acts);
+          body.dataset.filled = "1";
+        }
+        body.classList.toggle("hidden");
+      });
+      item.appendChild(summary);
+      item.appendChild(body);
+      sec.appendChild(item);
+    });
+    main.appendChild(sec);
   });
 }
 
@@ -573,7 +897,7 @@ function router() {
   const [, path, arg] = hash.split("/");
   if (path === "note" && arg) renderNoteScreen(arg);
   else if (path === "lesson" && arg) renderLesson(arg);
-  else if (path === "review") renderReview();
+  else if (path === "wrong" || path === "review") renderWrongNote(arg);
   else if (path === "leaderboard") renderLeaderboard();
   else if (path === "stats") renderStats();
   else renderHome();

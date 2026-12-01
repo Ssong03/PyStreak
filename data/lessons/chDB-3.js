@@ -164,7 +164,7 @@ export default {
       "answer": "Update — ALTER",
       "explanation": "CRUD의 Update(데이터 수정)는 UPDATE 문입니다. ALTER는 테이블 '구조'를 바꾸는 DDL이라 데이터 값을 고치지 않습니다.\n나머지: 생성 INSERT, 조회 SELECT, 삭제 DELETE — 모두 DML입니다.",
       "concept": "CRUD = Create(INSERT) · Read(SELECT) · Update(UPDATE) · Delete(DELETE) — 모두 DML (p.90 설명)\nDDL(CREATE·ALTER·DROP)은 구조, DML은 내용",
-      "id": "DB.3-1",
+      "id": "DB.3-030ff8",
       "lang": "sql"
     },
     {
@@ -180,7 +180,7 @@ export default {
       "answer": "NULL | NULL | 0",
       "explanation": "속성 리스트에 없는 속성은 기본적으로 NULL이 들어갑니다 → 나이 NULL, 직업 NULL.\n하지만 적립금은 CREATE TABLE에서 DEFAULT 0으로 정의했기 때문에 값을 안 넣으면 NULL이 아니라 기본값 0이 들어갑니다.\n고객이름·등급은 NOT NULL인데 넣었으므로 오류도 없습니다.",
       "concept": "INSERT에서 빠진 속성 → DEFAULT가 있으면 기본값, 없으면 NULL\nNOT NULL인데 빠지면 오류\n(중간 범위 CREATE TABLE의 DEFAULT와 연결)",
-      "id": "DB.3-2",
+      "id": "DB.3-526a93",
       "lang": "sql"
     },
     {
@@ -190,7 +190,7 @@ export default {
       "answer": "SET",
       "explanation": "UPDATE 테이블 SET 속성 = 값 WHERE 조건. SET 다음에 '어떤 속성을 어떻게 바꿀지'가 옵니다. 교수님이 기출을 풀며 '이건 외우면 좋겠다, 기말고사에도 무난한 SQL이 포함될 수 있다'고 하신 부분입니다.",
       "concept": "UPDATE 테이블_이름\nSET 속성1 = 값1, 속성2 = 값2\n[WHERE 조건]; (p.96)\nINSERT는 VALUES, UPDATE는 SET",
-      "id": "DB.3-3",
+      "id": "DB.3-71bc0c",
       "lang": "sql"
     },
     {
@@ -199,7 +199,7 @@ export default {
       "answer": false,
       "explanation": "반대입니다. WHERE를 생략하면 '조건 없이 전부'가 되어 테이블의 모든 투플이 수정됩니다(예제 7-50 단가 10% 인상처럼). DELETE도 마찬가지로 WHERE가 없으면 모든 투플이 삭제됩니다.",
       "concept": "UPDATE·DELETE의 WHERE 생략 = 모든 투플 대상 (p.96, 100)\n실무에서 가장 위험한 실수 중 하나",
-      "id": "DB.3-4",
+      "id": "DB.3-116166",
       "lang": "sql"
     },
     {
@@ -214,7 +214,7 @@ export default {
       "answer": "WHERE 조건이 없는 DELETE는 DROP TABLE과 같은 결과를 낸다",
       "explanation": "교수님 설명: WHERE 조건이 없는 DELETE는 투플만 다 삭제되고 테이블(껍데기)은 남습니다. DROP TABLE은 내용과 껍데기가 같이 사라져 테이블 자체가 없어집니다. 그래서 결과가 다릅니다.",
       "concept": "DELETE FROM 테이블; (DML) → 빈 테이블 남음\nDROP TABLE 테이블; (DDL) → 테이블 자체 삭제\n(녹음 C 기출 풀이, p.103)",
-      "id": "DB.3-5",
+      "id": "DB.3-8ae1be",
       "lang": "sql"
     },
     {
@@ -229,7 +229,7 @@ export default {
       "answer": "UPDATE 고객 SET 직업 = NULL WHERE 고객아이디 = 'peach';",
       "explanation": "DELETE는 항상 '행 전체'를 지우므로 속성 하나만 지울 수 없습니다(DELETE FROM … 은 peach 고객 자체가 사라짐). 값 하나를 비우는 것은 '수정'이므로 UPDATE … SET 직업 = NULL.\nALTER TABLE … DROP COLUMN은 모든 고객의 직업 속성(열) 자체를 없애는 DDL입니다.",
       "concept": "행 삭제 = DELETE / 값 수정(비우기 포함) = UPDATE / 열 삭제 = ALTER TABLE DROP COLUMN\n(교수님: 속성값 하나를 NULL로 바꾸는 건 DELETE가 아니라 UPDATE)",
-      "id": "DB.3-6",
+      "id": "DB.3-326551",
       "lang": "sql"
     },
     {
@@ -239,7 +239,7 @@ export default {
       "answer": "VALUES",
       "explanation": "INSERT INTO 테이블(속성 리스트) 다음에 VALUES (값 리스트)가 옵니다. 값은 속성 리스트와 같은 순서로 일대일 대응합니다.",
       "concept": "INSERT INTO … VALUES … / UPDATE … SET … / DELETE FROM … — 세 문장의 짝 키워드를 묶어서 외우기",
-      "id": "DB.3-7",
+      "id": "DB.3-298a99",
       "lang": "sql"
     },
     {
@@ -254,7 +254,7 @@ export default {
       "answer": "테이블을 정의할 때(CREATE TABLE) 지정한 속성 순서",
       "explanation": "속성 리스트를 생략하면 '모든 속성에, 정의된 순서대로' 넣겠다는 뜻입니다. 고객은 고객아이디, 고객이름, 나이, 등급, 직업, 적립금 순서로 정의되어 있으므로 VALUES도 그 순서여야 합니다. DBMS는 값의 의미를 보고 자리를 찾아 주지 않습니다.",
       "concept": "속성 리스트를 생략하면 테이블을 정의할 때 지정한 속성의 순서대로 값이 삽입됨 (p.90)",
-      "id": "DB.3-8",
+      "id": "DB.3-f7f953",
       "lang": "sql"
     },
     {
@@ -269,7 +269,7 @@ export default {
       ],
       "explanation": "INSERT INTO 대상 테이블(속성들) 다음에 VALUES 대신 SELECT 문이 통째로 옵니다. SELECT → FROM → WHERE 순서로 '어디서 무엇을 가져올지'를 씁니다.",
       "concept": "INSERT INTO 테이블(속성_리스트)\nSELECT 문;  — 부속 질의문을 이용한 삽입 (p.95)",
-      "id": "DB.3-9",
+      "id": "DB.3-340fc6",
       "lang": "sql"
     },
     {
@@ -348,7 +348,7 @@ export default {
       "answer": "1320",
       "explanation": "오른쪽의 단가는 '수정 전 값'입니다. 1200 × 1.1 = 1320. WHERE가 없으니 7개 제품 모두 각자의 단가 × 1.1로 바뀝니다.\n1210은 단가 + 10, 1200은 수정이 안 된 경우입니다.",
       "concept": "SET 속성 = 속성 * 1.1 — 각 행의 현재 값으로 계산해서 덮어씀 (p.98)",
-      "id": "DB.3-10",
+      "id": "DB.3-0f3e4b",
       "lang": "sql"
     },
     {
@@ -427,7 +427,7 @@ export default {
       "answer": "3개",
       "explanation": "WHERE 조건을 만족하는 투플만 수정됩니다. 한빛제과 제품은 p03 쿵떡파이, p04 맛난초콜릿, p07 달콤비스킷 3개입니다. WHERE가 없었다면 7개 전부입니다.",
       "concept": "UPDATE 대상 = WHERE를 만족하는 행 (SELECT의 WHERE와 똑같이 읽으면 됨)",
-      "id": "DB.3-11",
+      "id": "DB.3-04b0a7",
       "lang": "sql"
     },
     {
@@ -596,7 +596,7 @@ export default {
       "answer": "o01 | 5\no07 | 5",
       "explanation": "하위 질의문: 정소화의 고객아이디 = apple. 주 질의문: 주문고객이 apple인 주문(o01, o07)의 수량을 모두 5로 바꿉니다. 그래서 두 행 모두 5가 됩니다.\n원래 값(10, 22)이 그대로인 보기는 UPDATE가 반영되지 않은 경우입니다. UPDATE는 DB에 영구 반영됩니다.",
       "concept": "부속 질의문을 이용한 UPDATE (p.99)\nWHERE 주문고객 IN (…) → 해당하는 모든 행이 수정됨",
-      "id": "DB.3-12",
+      "id": "DB.3-489310",
       "lang": "sql"
     },
     {
@@ -696,7 +696,7 @@ export default {
       "answer": "8",
       "explanation": "정소화(apple)의 주문은 o01, o07 두 건 → 삭제 후 10 − 2 = 8건.\nDELETE는 조건을 만족하는 행을 모두 지웁니다(한 건만 지우는 게 아님).",
       "concept": "DELETE 대상 = WHERE를 만족하는 모든 행 (p.102)",
-      "id": "DB.3-13",
+      "id": "DB.3-3fd079",
       "lang": "sql"
     },
     {
@@ -712,7 +712,7 @@ export default {
       "answer": "속성 이름만 있고 행은 0개인 빈 결과",
       "explanation": "WHERE 없는 DELETE는 모든 투플만 지우고 테이블 구조는 남깁니다. 그래서 SELECT는 정상 실행되고, 열 이름만 있는 빈 결과가 나옵니다(슬라이드 p.103 결과 테이블 그림).\n'테이블이 존재하지 않는다'는 오류는 DROP TABLE 주문 뒤에 SELECT했을 때 납니다.",
       "concept": "DELETE FROM 주문; → 빈 테이블이 남음, DROP TABLE과는 다름 (p.103)",
-      "id": "DB.3-14",
+      "id": "DB.3-24699f",
       "lang": "sql"
     },
     {
@@ -725,7 +725,7 @@ export default {
       ],
       "explanation": "UPDATE(어느 테이블) → SET(어떻게 바꿀지) → WHERE(어느 행). SELECT와 달리 FROM이 없고, 테이블 이름은 UPDATE 바로 뒤에 씁니다.",
       "concept": "UPDATE 테이블 SET 속성 = 값 [WHERE 조건]; (p.96)",
-      "id": "DB.3-15",
+      "id": "DB.3-bf0b87",
       "lang": "sql"
     },
     {
@@ -832,7 +832,7 @@ export default {
         "100",
         ");"
       ],
-      "id": "DB.3-16"
+      "id": "DB.3-7ed03a"
     },
     {
       "prompt": "[p.92] 예제 7-47과 같은 고객(strawberry, 최유경, 30, vip, 공무원, 100)을 이번에는 속성 리스트를 생략하고 삽입해보자.",
@@ -930,7 +930,7 @@ export default {
         "100",
         ");"
       ],
-      "id": "DB.3-17"
+      "id": "DB.3-2ea3e7"
     },
     {
       "prompt": "[예제 7-48] 판매 데이터베이스의 고객 테이블에 고객아이디가 tomato, 고객이름이 정은심, 나이가 36세, 등급이 gold, 적립금은 4,000원이고, 직업은 아직 모르는 새로운 고객의 정보를 삽입해보자.",
@@ -1034,7 +1034,7 @@ export default {
         "4000",
         ");"
       ],
-      "id": "DB.3-18"
+      "id": "DB.3-f46276"
     },
     {
       "prompt": "[p.94] 예제 7-48의 고객(tomato, 정은심, 36, gold, 직업 모름, 4000)을 속성 리스트를 생략하고 삽입해보자.",
@@ -1135,7 +1135,7 @@ export default {
         "4000",
         ");"
       ],
-      "id": "DB.3-19"
+      "id": "DB.3-fdf91e"
     },
     {
       "prompt": "[p.95] 한빛제과에서 제조한 제품의 제품명, 재고량, 단가를 제품 테이블에서 검색하여 한빛제품 테이블에 삽입해보자.\n(한빛제품 테이블은 제품명, 재고량, 단가 속성으로 이미 만들어져 있음)",
@@ -1232,7 +1232,7 @@ export default {
         "=",
         "'한빛제과';"
       ],
-      "id": "DB.3-20"
+      "id": "DB.3-a49207"
     },
     {
       "prompt": "[예제 7-49] 제품 테이블에서 제품번호가 p03인 제품의 제품명을 통큰파이로 수정해보자.",
@@ -1321,7 +1321,7 @@ export default {
         "=",
         "'p03';"
       ],
-      "id": "DB.3-21"
+      "id": "DB.3-011541"
     },
     {
       "prompt": "[예제 7-50] 제품 테이블에 있는 모든 제품의 단가를 10% 인상해보자.",
@@ -1408,7 +1408,7 @@ export default {
         "*",
         "1.1;"
       ],
-      "id": "DB.3-22"
+      "id": "DB.3-abbc4d"
     },
     {
       "prompt": "[예제 7-51] 판매 데이터베이스에서 정소화 고객이 주문한 제품의 주문수량을 5개로 수정해보자. (부속 질의문 사용)",
@@ -1599,7 +1599,7 @@ export default {
         "'정소화'",
         ");"
       ],
-      "id": "DB.3-23"
+      "id": "DB.3-f260b3"
     },
     {
       "prompt": "[예제 7-52] 주문 테이블에서 주문일자가 2019년 5월 22일인 주문내역을 삭제해보자.",
@@ -1705,7 +1705,7 @@ export default {
         "=",
         "'2019-05-22';"
       ],
-      "id": "DB.3-24"
+      "id": "DB.3-3e263d"
     },
     {
       "prompt": "[예제 7-53] 판매 데이터베이스에서 정소화 고객이 주문한 내역을 주문 테이블에서 삭제해보자. (부속 질의문 사용)",
@@ -1892,7 +1892,7 @@ export default {
         "'정소화'",
         ");"
       ],
-      "id": "DB.3-25"
+      "id": "DB.3-2c5d9c"
     },
     {
       "prompt": "[예제 7-54] 판매 데이터베이스의 주문 테이블에 존재하는 모든 투플을 삭제해보자.",
@@ -1995,7 +1995,7 @@ export default {
         "DELETE FROM",
         "주문;"
       ],
-      "id": "DB.3-26"
+      "id": "DB.3-08a93a"
     }
   ]
 };

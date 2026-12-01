@@ -25,7 +25,8 @@ function defaultState() {
     streak: 0,
     lastActiveDate: null, // "YYYY-MM-DD"
     completedUnits: {}, // unitId -> { bestScore: 0-100, lastDone: dateStr, times: n }
-    reviewQueue: [], // [{ unitId, questionId }]
+    reviewQueue: [], // 오답노트: [{ key, unitId, questionId, wrongCount, lastWrong }]
+    lessonProgress: {}, // unitId -> { phase, idx, curId, correct, xp, retry: [qid], total } | null (이어 풀기)
     activityLog: {}, // dateStr -> xpEarnedThatDay (스트릭 캘린더용)
   };
 }
@@ -74,8 +75,11 @@ export function ensureDayRollover() {
   persist();
 }
 
-export function recordAnswer(unitId, questionId, correct) {
-  const gained = correct ? 10 : 2;
+// mode: "normal"(처음 풀기) | "retry"(세션 끝에 틀린 문제 다시 풀기) | "review"(오답노트에서 다시 풀기)
+// - 틀리면 오답노트(reviewQueue)에 추가(이미 있으면 틀린 횟수 +1)
+// - normal/review에서 맞히면 오답노트에서 빠짐. retry는 방금 정답을 본 직후라 빼지 않음
+export function recordAnswer(unitId, questionId, correct, mode = "normal") {
+  const gained = mode === "retry" ? (correct ? 5 : 0) : correct ? 10 : 2;
   state.xp += gained;
   state.todayXP += gained;
 
@@ -89,13 +93,41 @@ export function recordAnswer(unitId, questionId, correct) {
   const key = `${unitId}::${questionId}`;
   const idx = state.reviewQueue.findIndex((q) => q.key === key);
   if (!correct) {
-    if (idx === -1) state.reviewQueue.push({ key, unitId, questionId });
-  } else if (idx !== -1) {
+    if (idx === -1) state.reviewQueue.push({ key, unitId, questionId, wrongCount: 1, lastWrong: today });
+    else {
+      const e = state.reviewQueue[idx];
+      e.wrongCount = (e.wrongCount || 1) + 1;
+      e.lastWrong = today;
+    }
+  } else if (idx !== -1 && mode !== "retry") {
     state.reviewQueue.splice(idx, 1);
   }
 
   persist();
   return gained;
+}
+
+// 오답노트에서 직접 빼기 ("이해했어요") 또는 더 이상 없는 문제 정리
+export function removeFromReview(keys) {
+  const set = new Set(Array.isArray(keys) ? keys : [keys]);
+  state.reviewQueue = state.reviewQueue.filter((q) => !set.has(q.key));
+  persist();
+}
+
+// ---- 이어 풀기 (소단원별 진행 위치) ----
+// Firestore merge 저장은 지운 키를 남겨두므로, 지울 때는 null로 덮어씀
+export function getLessonProgress(unitId) {
+  const p = state.lessonProgress && state.lessonProgress[unitId];
+  return p || null;
+}
+
+export function saveLessonProgress(unitId, data) {
+  state.lessonProgress = { ...(state.lessonProgress || {}), [unitId]: data };
+  persist();
+}
+
+export function clearLessonProgress(unitId) {
+  saveLessonProgress(unitId, null);
 }
 
 export function completeUnit(unitId, scorePercent) {

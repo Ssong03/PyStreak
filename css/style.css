@@ -506,3 +506,110 @@ button { font-family: inherit; }
 .run-msg { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--gray-bg); margin: 6px 0; }
 .run-msg.error { background: #fff1f1; color: #c62828; font-weight: 700; }
 .feedback .data-table-wrap { background: rgba(255,255,255,.7); padding: 6px; border-radius: 10px; }
+
+/* ---------- 문제 풀이 도구 막대 (홈 / 진행 / 개념 보기) ---------- */
+.lesson-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 0 16px;
+}
+.tool-btn {
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 2px solid var(--gray-border);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tool-counter { flex: 1; text-align: center; font-size: 13px; font-weight: 800; color: var(--text-light); }
+.progress-bar.retry { background: var(--yellow); }
+.retry-intro { text-align: center; padding: 30px 6px; }
+.retry-intro h3 { margin: 8px 0; }
+.retry-intro p { font-size: 14px; line-height: 1.6; color: var(--text-light); margin-bottom: 20px; }
+.retry-emoji { font-size: 48px; }
+.feedback-note { font-size: 11px; font-weight: 700; color: #b23b3b; margin-left: 8px; }
+
+/* ---------- 이어 풀기 ---------- */
+.resume-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0b7fb5;
+  background: #e7f8ff;
+  border-radius: 10px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.resume-banner {
+  background: #e7f8ff;
+  border: 2px solid var(--blue);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.resume-btn { margin-top: 10px; padding: 12px; font-size: 15px; }
+.note-restart-btn { margin-top: 10px; }
+.complete-sub { font-size: 14px; color: var(--text-light); }
+.complete-btn2 { display: block; margin-top: 12px; }
+
+/* ---------- 오답노트 ---------- */
+.wrong-title { font-size: 18px; font-weight: 900; margin: 4px 0 8px 0; display: flex; align-items: center; gap: 8px; }
+.wrong-title .badge, .wrong-unit-head .badge {
+  background: var(--red);
+  color: #fff;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.wrong-folder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid var(--gray-border);
+  border-bottom-width: 4px;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.folder-icon { font-size: 28px; }
+.folder-body { flex: 1; }
+.folder-name { font-weight: 900; font-size: 15px; }
+.folder-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.folder-count { font-weight: 900; color: var(--red); font-size: 18px; }
+.wrong-back { display: inline-block; font-size: 13px; font-weight: 800; color: var(--blue); margin-bottom: 8px; }
+.wrong-unit { margin-top: 20px; }
+.wrong-unit-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px; color: var(--green-dark); }
+.wrong-unit-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.wrong-item { border: 2px solid var(--gray-border); border-radius: 12px; margin-top: 8px; overflow: hidden; }
+.wrong-item-head {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  background: #fff;
+  border: none;
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+}
+.wrong-q { flex: 1; line-height: 1.4; }
+.wrong-meta { font-size: 11px; color: var(--red); font-weight: 800; white-space: nowrap; }
+.wrong-item-body { padding: 0 12px 12px 12px; border-top: 1px dashed var(--gray-border); }
+.wrong-item-body.hidden { display: none; }
+.wrong-full { font-size: 15px; margin-top: 10px; }
+.wrong-choices { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px 0; }
+.wrong-choice { font-size: 13px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--gray-border); white-space: pre-line; }
+.wrong-choice.right { border-color: var(--green); background: #f0fbe8; font-weight: 800; }
+.wrong-detail .feedback-answer code { white-space: pre-wrap; display: inline-block; vertical-align: top; }
+.wrong-detail .feedback-concept { background: #f3fbff; }
+a.btn-mini { display: inline-block; }
