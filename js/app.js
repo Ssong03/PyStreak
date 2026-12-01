@@ -108,7 +108,7 @@ function renderHome() {
     const chHeader = el(
       "div",
       "chapter-header",
-      `<span class="chapter-icon">${chapter.icon}</span> ${chapter.id}. ${chapter.title}` +
+      `<span class="chapter-icon">${chapter.icon}</span> ${chapter.hideId ? "" : `${chapter.id}. `}${chapter.title}` +
         (isChapterFullyLocked(chapter) ? ' <span class="soon">준비 중</span>' : "")
     );
     chSection.appendChild(chHeader);
@@ -196,7 +196,16 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
               String(correctAnswerDisplay(q))
             )}</code></div>`
       }
-      ${q.explanation ? `<div class="feedback-explain">${escapeHtml(q.explanation)}</div>` : ""}
+      ${
+        q.explanation
+          ? `<div class="feedback-explain">${q.concept ? '<div class="feedback-label">🔎 해설 — 왜 이게 답일까?</div>' : ""}${escapeHtml(q.explanation)}</div>`
+          : ""
+      }
+      ${
+        q.concept
+          ? `<div class="feedback-concept"><div class="feedback-label">📘 개념 정리</div>${escapeHtml(q.concept)}</div>`
+          : ""
+      }
     `;
     const nextBtn = el("button", "btn btn-primary", idx + 1 < questions.length ? "다음" : "완료");
     nextBtn.type = "button";

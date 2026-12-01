@@ -2,7 +2,26 @@
 // 챕터의 status: "ready" | "locked" — 소단원에 개별 status가 없을 때 쓰이는 기본값.
 // 소단원에 status를 직접 쓰면 챕터 기본값을 덮어씀 — 챕터를 통째로 열지 않고
 // 소단원 하나씩 채워나갈 때 사용 (예: locked 챕터 안에 ready 소단원 하나만 두기).
+// hideId: true면 챕터 헤더에 "id." 접두어를 붙이지 않음 (번호 없는 특별 챕터용)
 export const CURRICULUM = [
+  {
+    id: "DB",
+    hideId: true,
+    title: "3-2 데이터베이스 준비",
+    icon: "🗄️",
+    status: "locked",
+    units: [
+      { id: "DB.1", title: "중간고사 범위 — SQL 기초 핵심", status: "ready" },
+      { id: "DB.2", title: "7장 SQL① — 집계·그룹·조인·부속 질의" },
+      { id: "DB.3", title: "7장 SQL① — 데이터 삽입·수정·삭제" },
+      { id: "DB.4", title: "7장 SQL② — 뷰" },
+      { id: "DB.5", title: "9장 정규화" },
+      { id: "DB.6", title: "10장 트랜잭션·회복·병행 제어" },
+      { id: "DB.7", title: "11장 보안과 권한 관리" },
+      { id: "DB.8", title: "몽고DB① — NoSQL과 몽고DB" },
+      { id: "DB.9", title: "몽고DB② — 몽고DB 쉘" },
+    ],
+  },
   {
     id: 1,
     title: "Python 기초",

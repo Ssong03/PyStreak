@@ -196,6 +196,26 @@ button { font-family: inherit; }
   margin: 10px 0;
   line-height: 1.5;
 }
+.note-warn {
+  background: #fff1f1;
+  border: 2px solid var(--red);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+/* ---------- Data table (SQL 예제 데이터/결과) ---------- */
+.data-table-wrap { margin: 6px 0 14px 0; overflow-x: auto; }
+.data-table-caption { font-size: 12px; font-weight: 800; color: var(--text-light); margin-bottom: 4px; }
+.data-table { border-collapse: collapse; font-size: 12.5px; min-width: 100%; word-break: keep-all; }
+.data-table th, .data-table td { border: 1px solid var(--gray-border); padding: 5px 8px; text-align: left; }
+.data-table th { background: #eef9e6; font-weight: 800; color: var(--green-dark); }
+.data-table tr:nth-child(even) td { background: #fafafa; }
+.null-val { color: #aaa; font-style: italic; }
+
 .note-tabs {
   display: flex;
   gap: 8px;
@@ -227,7 +247,7 @@ button { font-family: inherit; }
 .note-start-btn { margin-top: 16px; }
 
 /* ---------- Question ---------- */
-.q-prompt { font-size: 17px; font-weight: 800; margin-bottom: 12px; line-height: 1.4; }
+.q-prompt { font-size: 17px; font-weight: 800; margin-bottom: 12px; line-height: 1.4; white-space: pre-line; }
 .q-code {
   background: #2b2b2b;
   color: #eee;
@@ -320,6 +340,8 @@ button { font-family: inherit; }
 .feedback {
   position: fixed;
   bottom: 0; left: 0; right: 0;
+  max-height: 72vh;
+  overflow-y: auto;
   max-width: 480px;
   margin: 0 auto;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom)) 16px;
@@ -332,8 +354,20 @@ button { font-family: inherit; }
 .feedback.correct .feedback-title { color: var(--green-dark); }
 .feedback.incorrect .feedback-title { color: #ea2b2b; }
 .feedback-answer { font-size: 14px; margin-bottom: 6px; }
-.feedback-answer code { background: rgba(0,0,0,.06); padding: 2px 6px; border-radius: 6px; }
-.feedback-explain { font-size: 13px; color: var(--text); margin-bottom: 14px; line-height: 1.5; }
+.feedback-answer code { background: rgba(0,0,0,.06); padding: 2px 6px; border-radius: 6px; white-space: pre-wrap; display: inline-block; vertical-align: top; }
+.feedback-explain { font-size: 13px; color: var(--text); margin-bottom: 14px; line-height: 1.55; white-space: pre-line; }
+.feedback-label { font-weight: 900; font-size: 13px; margin-bottom: 4px; white-space: normal; }
+.feedback-concept {
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-line;
+  background: rgba(255,255,255,.75);
+  border: 2px solid var(--blue);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+.feedback-concept .feedback-label { color: #0b7fb5; }
 
 /* ---------- Complete screen ---------- */
 .complete { text-align: center; padding-top: 40px; }

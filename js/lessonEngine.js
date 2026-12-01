@@ -36,6 +36,72 @@ function highlightPlain(segment) {
     .replace(/\b(\d+\.?\d*)\b/g, '<span class="tok-num">$1</span>');
 }
 
+// SQL 하이라이터: 주석(--) -> 문자열('...', "...") -> 키워드(대소문자 무시) -> 숫자
+const SQL_KEYWORDS = new RegExp(
+  "\\b(" +
+    [
+      "SELECT", "FROM", "WHERE", "AND", "OR", "NOT", "IS", "NULL", "LIKE", "IN", "BETWEEN",
+      "ORDER", "BY", "ASC", "DESC", "DISTINCT", "ALL", "AS", "GROUP", "HAVING", "JOIN",
+      "INNER", "LEFT", "RIGHT", "OUTER", "EXISTS", "ANY", "CREATE", "TABLE", "ALTER", "DROP",
+      "ADD", "COLUMN", "CONSTRAINT", "PRIMARY", "KEY", "FOREIGN", "REFERENCES", "UNIQUE",
+      "CHECK", "DEFAULT", "ON", "DELETE", "UPDATE", "CASCADE", "RESTRICT", "SET", "NO",
+      "ACTION", "INSERT", "INTO", "VALUES", "VIEW", "WITH", "OPTION", "GRANT", "REVOKE",
+      "ROLE", "TO", "PUBLIC", "INT", "INTEGER", "SMALLINT", "CHAR", "VARCHAR", "NUMERIC",
+      "DECIMAL", "FLOAT", "REAL", "DATE", "TIME", "DATETIME", "COUNT", "SUM", "AVG", "MAX",
+      "MIN", "COMMIT", "ROLLBACK",
+    ].join("|") +
+    ")\\b",
+  "gi"
+);
+
+export function highlightSQL(code) {
+  const escaped = escapeHtml(code);
+  const pattern = /(--[^\n]*)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g;
+  let lastIndex = 0;
+  let m;
+  let out = "";
+  while ((m = pattern.exec(escaped)) !== null) {
+    out += highlightSQLPlain(escaped.slice(lastIndex, m.index));
+    if (m[1]) out += `<span class="tok-comment">${m[1]}</span>`;
+    else out += `<span class="tok-string">${m[2]}</span>`;
+    lastIndex = pattern.lastIndex;
+  }
+  out += highlightSQLPlain(escaped.slice(lastIndex));
+  return out;
+}
+
+function highlightSQLPlain(segment) {
+  return segment
+    .replace(SQL_KEYWORDS, '<span class="tok-kw">$1</span>')
+    .replace(/(^|[^\w&#\uAC00-\uD7A3])(\d+\.?\d*)\b/g, '$1<span class="tok-num">$2</span>');
+}
+
+// 문제/노트마다 lang을 지정할 수 있음 (기본 python)
+export function highlightCode(code, lang) {
+  return lang === "sql" ? highlightSQL(code) : highlightPython(code);
+}
+
+// 데이터 표 렌더링: { caption, headers: [...], rows: [[...], ...] } — null은 회색 NULL로 표시
+export function renderTable(t) {
+  const wrap = el("div", "data-table-wrap");
+  if (t.caption) wrap.appendChild(el("div", "data-table-caption", escapeHtml(t.caption)));
+  const table = el("table", "data-table");
+  const cell = (v) =>
+    v === null || v === undefined
+      ? '<span class="null-val">NULL</span>'
+      : escapeHtml(String(v));
+  let html = "<thead><tr>" + t.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("") + "</tr></thead><tbody>";
+  if (!t.rows.length) {
+    html += `<tr><td colspan="${t.headers.length}" class="null-val">(결과 없음 — 0행)</td></tr>`;
+  }
+  t.rows.forEach((r) => {
+    html += "<tr>" + r.map((v) => `<td>${cell(v)}</td>`).join("") + "</tr>";
+  });
+  table.innerHTML = html + "</tbody>";
+  wrap.appendChild(table);
+  return wrap;
+}
+
 function el(tag, className, html) {
   const e = document.createElement(tag);
   if (className) e.className = className;
@@ -67,11 +133,14 @@ export function renderQuestion(container, question, onSubmit) {
   const promptEl = el("div", "q-prompt", escapeHtml(question.prompt));
   wrap.appendChild(promptEl);
 
+  const lang = question.lang || "python";
   if (question.code && question.type !== "order") {
     const pre = el("pre", "q-code");
-    pre.innerHTML = `<code>${highlightPython(question.code)}</code>`;
+    pre.innerHTML = `<code>${highlightCode(question.code, lang)}</code>`;
     wrap.appendChild(pre);
   }
+  // 문제에 딸린 데이터 표 (예: SQL 문제의 고객/제품/주문 테이블)
+  (question.tables || []).forEach((t) => wrap.appendChild(renderTable(t)));
 
   let getAnswer = () => null;
   const submitBtn = el("button", "btn btn-primary submit-btn", "확인");
@@ -131,7 +200,7 @@ export function renderQuestion(container, question, onSubmit) {
         const line = el(
           "div",
           "order-line built",
-          `<span class="order-num">${i + 1}</span><code>${highlightPython(item.line)}</code>`
+          `<span class="order-num">${i + 1}</span><code>${highlightCode(item.line, lang)}</code>`
         );
         line.addEventListener("click", () => {
           const idx = chosenOrder.indexOf(item);
@@ -147,7 +216,7 @@ export function renderQuestion(container, question, onSubmit) {
       pool.innerHTML = "";
       shuffled.forEach((item) => {
         if (chosenOrder.includes(item)) return;
-        const line = el("div", "order-line", `<code>${highlightPython(item.line)}</code>`);
+        const line = el("div", "order-line", `<code>${highlightCode(item.line, lang)}</code>`);
         line.addEventListener("click", () => {
           chosenOrder.push(item);
           renderBuilt();
@@ -181,8 +250,11 @@ export function checkAnswer(question, userAnswer) {
     case "tf":
       return Boolean(userAnswer) === Boolean(question.answer);
     case "fill": {
-      const accepted = [question.answer, ...(question.acceptableAnswers || [])].map(normalize);
-      return accepted.includes(normalize(userAnswer));
+      // SQL은 키워드 대소문자를 구분하지 않으므로 lang이 sql이면 대소문자 무시하고 비교
+      const ci = question.lang === "sql" || question.ignoreCase;
+      const norm = (v) => (ci ? normalize(v).toUpperCase() : normalize(v));
+      const accepted = [question.answer, ...(question.acceptableAnswers || [])].map(norm);
+      return accepted.includes(norm(userAnswer));
     }
     case "order": {
       if (!Array.isArray(userAnswer)) return false;
@@ -195,7 +267,8 @@ export function checkAnswer(question, userAnswer) {
 }
 
 // 소단원 시작 전 보여주는 요약노트 렌더링. 블록 타입: h(소제목), p(문단),
-// code(코드 예시), list(글머리 목록), tip(강조 박스).
+// code(코드 예시, lang 지정 가능), list(글머리 목록), tip(강조 박스),
+// table(데이터 표), warn(시험 주의 박스).
 export function renderNote(container, blocks) {
   container.innerHTML = "";
   (blocks || []).forEach((block) => {
@@ -208,10 +281,16 @@ export function renderNote(container, blocks) {
         break;
       case "code": {
         const pre = el("pre", "q-code note-code");
-        pre.innerHTML = `<code>${highlightPython(block.code)}</code>`;
+        pre.innerHTML = `<code>${highlightCode(block.code, block.lang)}</code>`;
         container.appendChild(pre);
         break;
       }
+      case "table":
+        container.appendChild(renderTable(block));
+        break;
+      case "warn":
+        container.appendChild(el("div", "note-warn", `⚠️ ${escapeHtml(block.text)}`));
+        break;
       case "list": {
         const ul = el("ul", "note-list");
         block.items.forEach((item) => {
