@@ -64,6 +64,10 @@ function toSqlite(sql) {
   );
   out = out.replace(/=\s*(ANY|SOME)\s*\(/gi, "IN (");
   out = out.replace(/<>\s*ALL\s*\(/gi, "NOT IN (");
+  // 트랜잭션: MySQL의 START TRANSACTION → SQLite의 BEGIN,
+  // BEGIN 없이 COMMIT/ROLLBACK만 쓴 경우(자동 commit 끈 상태를 가정) 맨 앞에 BEGIN을 붙여 줌
+  out = out.replace(/\bSTART\s+TRANSACTION\b/gi, "BEGIN");
+  if (/\b(COMMIT|ROLLBACK)\b/i.test(out) && !/\bBEGIN\b/i.test(out)) out = "BEGIN;\n" + out;
   return out;
 }
 
@@ -114,7 +118,7 @@ export function normCode(s, caseInsensitive) {
 }
 
 function textMatch(question, userCode) {
-  const ci = question.lang === "sql";
+  const ci = question.lang === "sql" || !!question.ignoreCase;
   const accepted = [question.answer, ...(question.acceptableAnswers || [])].map((a) => normCode(a, ci));
   return accepted.includes(normCode(userCode, ci));
 }
@@ -191,10 +195,12 @@ export async function gradeCode(question, userCode) {
     };
   }
   const missing = (question.mustInclude || []).filter((m) => !normCode(userCode, true).includes(normCode(m, true)));
-  const correct = sameResult(mine, expected, opts) && missing.length === 0;
+  const same = sameResult(mine, expected, opts);
+  const correct = same && missing.length === 0;
   let extra = "";
   if (!correct) {
-    if (missing.length) extra += `<div class="run-msg error">결과는 비슷해도 문제에서 요구한 구문이 빠졌어요: ${missing.map(escapeHtml).join(", ")}</div>`;
+    if (missing.length)
+      extra += `<div class="run-msg error">${same ? "결과는 같지만 " : ""}문제에서 요구한 구문이 빠졌어요: ${missing.map(escapeHtml).join(", ")}</div>`;
     extra += resultTableHtml(mine, question.verify ? "내 코드 실행 후 확인 결과" : "내 실행 결과");
     extra += resultTableHtml(expected, question.verify ? "정답 실행 후 확인 결과" : "정답 실행 결과");
   }
@@ -212,6 +218,7 @@ function insertBlock(ta, text, lang) {
     const last = cur[cur.length - 1];
     if (NO_SPACE_BEFORE.test(text) || last === "(" || last === "." || /\s$/.test(cur)) sep = "";
     else if (lang === "sql" && NEWLINE_BEFORE.test(text) && last !== "(") sep = "\n";
+    else if (lang === "text" && text.startsWith("<")) sep = "\n"; // 로그 레코드는 한 줄에 하나씩
     else sep = " ";
   }
   const piece = sep + text;
