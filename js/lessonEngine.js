@@ -1,3 +1,5 @@
+import { renderCodeQuestion, gradeCode } from "./codePractice.js";
+
 // 문제 렌더링 + 채점. 4가지 유형: mcq(predict 포함), fill, order, tf
 // 드래그 없이 전부 탭(클릭)으로 조작 가능하도록 설계 (모바일 친화적)
 
@@ -140,7 +142,15 @@ export function renderQuestion(container, question, onSubmit) {
     wrap.appendChild(pre);
   }
   // 문제에 딸린 데이터 표 (예: SQL 문제의 고객/제품/주문 테이블)
-  (question.tables || []).forEach((t) => wrap.appendChild(renderTable(t)));
+  // 코드 작성 문제는 화면이 길어지지 않게 접어서 보여줌
+  if (question.type === "code" && question.tables && question.tables.length) {
+    const det = el("details", "q-tables");
+    det.appendChild(el("summary", null, `📋 테이블 보기 (${question.tables.map((t) => escapeHtml(t.caption || "")).join(", ")})`));
+    question.tables.forEach((t) => det.appendChild(renderTable(t)));
+    wrap.appendChild(det);
+  } else {
+    (question.tables || []).forEach((t) => wrap.appendChild(renderTable(t)));
+  }
 
   let getAnswer = () => null;
   const submitBtn = el("button", "btn btn-primary submit-btn", "확인");
@@ -228,6 +238,8 @@ export function renderQuestion(container, question, onSubmit) {
     renderBuilt();
     renderPool();
     getAnswer = () => chosenOrder.map((item) => item.origIndex);
+  } else if (question.type === "code") {
+    renderCodeQuestion(wrap, question, submitBtn, (fn) => (getAnswer = fn));
   }
 
   const actionRow = el("div", "q-actions");
@@ -235,8 +247,16 @@ export function renderQuestion(container, question, onSubmit) {
   wrap.appendChild(actionRow);
   container.appendChild(wrap);
 
-  submitBtn.addEventListener("click", () => {
+  submitBtn.addEventListener("click", async () => {
     const userAnswer = getAnswer();
+    if (question.type === "code") {
+      // 코드 문제는 실제 실행해서 채점 (비동기)
+      submitBtn.disabled = true;
+      submitBtn.textContent = "채점 중…";
+      const { correct, extraHtml } = await gradeCode(question, userAnswer);
+      onSubmit(correct, userAnswer, extraHtml);
+      return;
+    }
     const correct = checkAnswer(question, userAnswer);
     onSubmit(correct, userAnswer);
   });
@@ -313,6 +333,7 @@ export function correctAnswerDisplay(question) {
     case "mcq":
     case "predict":
     case "fill":
+    case "code":
       return question.answer;
     case "tf":
       return question.answer ? "참 (True)" : "거짓 (False)";

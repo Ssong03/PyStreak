@@ -455,3 +455,54 @@ button { font-family: inherit; }
   cursor: pointer;
 }
 .auth-picker-item:hover { border-color: var(--blue); }
+
+/* ---------- Code practice (직접 작성 실습) ---------- */
+.q-tables { margin: 0 0 12px 0; border: 2px solid var(--gray-border); border-radius: 12px; padding: 8px 10px; }
+.q-tables summary { font-size: 13px; font-weight: 800; color: var(--text-light); cursor: pointer; }
+.q-tables[open] summary { margin-bottom: 8px; }
+.code-input {
+  width: 100%;
+  font-family: "Fira Code", Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-border);
+  background: #2b2b2b;
+  color: #eee;
+  resize: vertical;
+}
+.code-input:focus { outline: none; border-color: var(--blue); }
+.code-tools { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.btn-mini {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--gray-border);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--text);
+}
+.btn-mini.run { border-color: var(--blue); color: #0b7fb5; }
+.block-panel { border: 2px dashed var(--blue); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #f3fbff; }
+.block-panel.hidden { display: none; }
+.block-help { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+.block-pool { display: flex; flex-wrap: wrap; gap: 6px; }
+.code-block {
+  font-family: "Fira Code", Consolas, monospace;
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--gray-border);
+  border-bottom-width: 4px;
+  background: #fff;
+  cursor: pointer;
+  color: var(--text);
+}
+.code-block.used { opacity: .25; cursor: default; }
+.block-actions { display: flex; gap: 8px; margin-top: 10px; }
+.run-output { margin-top: 6px; }
+.run-msg { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--gray-bg); margin: 6px 0; }
+.run-msg.error { background: #fff1f1; color: #c62828; font-weight: 700; }
+.feedback .data-table-wrap { background: rgba(255,255,255,.7); padding: 6px; border-radius: 10px; }

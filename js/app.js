@@ -177,25 +177,28 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
   function showQuestion() {
     progressBar.style.width = `${(idx / questions.length) * 100}%`;
     const q = questions[idx];
-    renderQuestion(qContainer, q, (correct, userAnswer) => {
+    renderQuestion(qContainer, q, (correct, userAnswer, extraHtml) => {
       totalXP += recordAnswer(opts.reviewUnitId?.(q) || unitId, q.id, correct);
       if (correct) correctCount++;
       refreshHeaderBar();
-      showFeedback(q, correct);
+      showFeedback(q, correct, extraHtml);
     });
   }
 
-  function showFeedback(q, correct) {
+  function showFeedback(q, correct, extraHtml = "") {
     const fb = el("div", "feedback " + (correct ? "correct" : "incorrect"));
+    // 코드 작성 문제는 맞아도 모범 답안을 보여줌 (내 코드와 비교해 보도록)
+    const showAnswer = !correct || q.type === "code";
     fb.innerHTML = `
       <div class="feedback-title">${correct ? "정답이에요! ✅" : "아쉬워요 ❌"}</div>
       ${
-        correct
-          ? ""
-          : `<div class="feedback-answer">정답: <code>${escapeHtml(
+        showAnswer
+          ? `<div class="feedback-answer">${q.type === "code" ? "모범 답안:" : "정답:"} <code>${escapeHtml(
               String(correctAnswerDisplay(q))
             )}</code></div>`
+          : ""
       }
+      ${extraHtml || ""}
       ${
         q.explanation
           ? `<div class="feedback-explain">${q.concept ? '<div class="feedback-label">🔎 해설 — 왜 이게 답일까?</div>' : ""}${escapeHtml(q.explanation)}</div>`

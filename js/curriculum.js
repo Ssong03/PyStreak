@@ -12,9 +12,9 @@ export const CURRICULUM = [
     status: "locked",
     units: [
       { id: "DB.1", title: "중간고사 범위 — SQL 기초 핵심", status: "ready" },
-      { id: "DB.2", title: "7장 SQL① — 집계·그룹·조인·부속 질의" },
-      { id: "DB.3", title: "7장 SQL① — 데이터 삽입·수정·삭제" },
-      { id: "DB.4", title: "7장 SQL② — 뷰" },
+      { id: "DB.2", title: "7장 SQL① — 집계·그룹·조인·부속 질의", status: "ready" },
+      { id: "DB.3", title: "7장 SQL① — 데이터 삽입·수정·삭제", status: "ready" },
+      { id: "DB.4", title: "7장 SQL② — 뷰", status: "ready" },
       { id: "DB.5", title: "9장 정규화" },
       { id: "DB.6", title: "10장 트랜잭션·회복·병행 제어" },
       { id: "DB.7", title: "11장 보안과 권한 관리" },
