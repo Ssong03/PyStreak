@@ -23,6 +23,25 @@ export const CURRICULUM = [
     ],
   },
   {
+    // 시험 범위(9~14주차) 세부 공지 후 범위 밖 단원은 status: "locked"로 바꾸면 숨겨짐.
+    // 문제 원본: tools/ml_gen/u*.py → python3 tools/ml_gen/build.py 로 data/lessons/chML-*.js 재생성
+    id: "ML",
+    hideId: true,
+    title: "3-2 머신러닝 준비",
+    icon: "🤖",
+    status: "locked",
+    units: [
+      { id: "ML.1", title: "9주차 LightGBM① — 부스팅 원리·하이퍼파라미터", status: "ready" },
+      { id: "ML.2", title: "9주차 LightGBM② — 이상거래 탐지 실습·평가·튜닝", status: "ready" },
+      { id: "ML.3", title: "10주차 K-Means — 고객 소비패턴 군집화", status: "ready" },
+      { id: "ML.4", title: "11주차 PCA — 주성분 분석(차원 축소)", status: "ready" },
+      { id: "ML.5", title: "12주차 강화학습 — Q-learning (FrozenLake·Taxi)", status: "ready" },
+      { id: "ML.6", title: "13주차 프로젝트① — 문제 정의·누수·EDA·피처 구성", status: "ready" },
+      { id: "ML.7", title: "13주차 프로젝트② — 모델 비교·평가·개선 (+ casual 예측)", status: "ready" },
+      { id: "ML.8", title: "특이한 전처리 모아보기 — 9~13주차 교차 정리", status: "ready" },
+    ],
+  },
+  {
     id: 1,
     title: "Python 기초",
     icon: "🐍",

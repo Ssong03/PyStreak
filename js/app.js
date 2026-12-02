@@ -15,7 +15,7 @@ import {
   clearLessonProgress,
   DAILY_GOAL,
 } from "./state.js";
-import { renderQuestion, correctAnswerDisplay, renderNote, highlightCode, renderTable } from "./lessonEngine.js";
+import { renderQuestion, correctAnswerDisplay, renderNote, highlightCode, renderTable, renderOutput } from "./lessonEngine.js";
 import {
   getSavedUid,
   saveUid,
@@ -328,9 +328,12 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
   function showFeedback(q, correct, extraHtml = "") {
     const fb = el("div", "feedback " + (correct ? "correct" : "incorrect"));
     // 코드 작성 문제는 맞아도 모범 답안을 보여줌 (내 코드와 비교해 보도록)
-    const showAnswer = !correct || q.type === "code";
+    // 서술형은 자기 채점 단계에서 모범 답안을 이미 봤으므로 다시 표시하지 않음
+    const showAnswer = (!correct || q.type === "code") && q.type !== "essay";
+    const title =
+      q.type === "essay" ? (correct ? "잘 썼어요! ✅" : "빠진 내용을 다시 정리해요 ❌") : correct ? "정답이에요! ✅" : "아쉬워요 ❌";
     fb.innerHTML = `
-      <div class="feedback-title">${correct ? "정답이에요! ✅" : "아쉬워요 ❌"}${
+      <div class="feedback-title">${title}${
         !correct && phase === "main" ? '<span class="feedback-note">끝에 다시 나와요 · 오답노트 저장</span>' : ""
       }</div>
       ${
@@ -559,8 +562,16 @@ function renderQuestionStatic(q) {
     pre.innerHTML = `<code>${highlightCode(q.code, lang)}</code>`;
     box.appendChild(pre);
   }
+  if (q.output) box.appendChild(renderOutput(q.output));
   (q.tables || []).forEach((t) => box.appendChild(renderTable(t)));
-  if (q.type === "mcq" || q.type === "predict") {
+  if (q.type === "essay") {
+    box.appendChild(el("div", "feedback-label", "📝 모범 답안"));
+    box.appendChild(el("div", "essay-model", escapeHtml(String(q.answer))));
+    if (q.keywords && q.keywords.length)
+      box.appendChild(
+        el("div", "kw-chips", q.keywords.map((k) => `<span class="kw-chip">${escapeHtml(k.split("|")[0])}</span>`).join(""))
+      );
+  } else if (q.type === "mcq" || q.type === "predict") {
     const ul = el("div", "wrong-choices");
     q.choices.forEach((c) => {
       ul.appendChild(el("div", "wrong-choice" + (c === q.answer ? " right" : ""), (c === q.answer ? "✓ " : "") + escapeHtml(String(c))));

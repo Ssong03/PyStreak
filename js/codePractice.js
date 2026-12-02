@@ -117,10 +117,69 @@ export function normCode(s, caseInsensitive) {
   return caseInsensitive ? t.toUpperCase() : t;
 }
 
-function textMatch(question, userCode) {
+// 파이썬 함수 호출 정규화: 호출 괄호 안의 키워드 인자(name=값)는 순서를 무시하도록
+// 이름순으로 정렬하고, 위치 인자는 순서를 그대로 둔다. 중첩 호출도 재귀로 처리.
+// 입력은 normCode()를 거친 문자열(공백 제거·따옴표 " 통일)이라고 가정.
+//   KMeans(random_state=42,n_clusters=3) → KMeans(n_clusters=3,random_state=42)
+//   f(x,y)와 f(y,x)는 다르게 취급 (위치 인자는 순서가 의미를 가짐)
+const KWARG = /^[A-Za-z_]\w*=(?!=)/;
+export function canonPy(s) {
+  let i = 0;
+  function seq(stops) {
+    let out = "";
+    while (i < s.length) {
+      const c = s[i];
+      if (c === '"') {
+        const j = s.indexOf('"', i + 1);
+        const end = j === -1 ? s.length : j + 1;
+        out += s.slice(i, end);
+        i = end;
+        continue;
+      }
+      if (stops.includes(c)) return out;
+      if (c === "(" || c === "[" || c === "{") {
+        const close = c === "(" ? ")" : c === "[" ? "]" : "}";
+        const isCall = c === "(" && /[\w)\]]$/.test(out);
+        i++;
+        let args = [];
+        while (i < s.length) {
+          args.push(seq([",", close]));
+          if (s[i] === ",") {
+            i++;
+            continue;
+          }
+          break;
+        }
+        if (s[i] === close) i++;
+        if (args.length && args[args.length - 1] === "") args.pop(); // 끝의 쉼표·빈 괄호
+        // 키워드 인자 뒤에 위치 인자가 오면 파이썬 문법 오류 → 정렬하지 않아 정답과 다르게 남김
+        const badOrder = args.some((a, k) => !KWARG.test(a) && args.slice(0, k).some((b) => KWARG.test(b)));
+        if (isCall && !badOrder) {
+          const pos = args.filter((a) => !KWARG.test(a));
+          const kw = args.filter((a) => KWARG.test(a)).sort();
+          args = [...pos, ...kw];
+        }
+        out += c + args.join(",") + close;
+        continue;
+      }
+      out += c;
+      i++;
+    }
+    return out;
+  }
+  return seq([]);
+}
+
+// lang이 python이면 키워드 인자 순서까지 무시하는 비교용 문자열
+export function normForCompare(s, question) {
   const ci = question.lang === "sql" || !!question.ignoreCase;
-  const accepted = [question.answer, ...(question.acceptableAnswers || [])].map((a) => normCode(a, ci));
-  return accepted.includes(normCode(userCode, ci));
+  const t = normCode(s, ci);
+  return question.lang === "python" ? canonPy(t) : t;
+}
+
+function textMatch(question, userCode) {
+  const accepted = [question.answer, ...(question.acceptableAnswers || [])].map((a) => normForCompare(a, question));
+  return accepted.includes(normForCompare(userCode, question));
 }
 
 function mustIncludeOk(question, userCode) {

@@ -84,6 +84,15 @@ python -m http.server 8000
 
   - `order` 타입은 `choices`/`answer` 대신 `lines: [정답 순서의 코드 줄들]`을 씀 (엔진이 자동으로 섞어서 보여줌)
   - `fill` 타입은 `acceptableAnswers: [...]`로 정답을 여러 개 허용할 수 있음
+  - `output: "..."`(선택): 코드 아래에 '▶ 실행 결과' 블록으로 표시 (결과 해석 문제용)
+  - `essay` 타입: 서술형. `answer`(모범 답안) + `keywords: ["A|B", ...]`(키워드 칩, `|`는 둘 중 하나) → 학습자가 모범 답안과 비교해 스스로 채점
+  - `code` 타입 + `lang: "python"`, `check: "text"`: 파이썬 한 줄 직접 입력. 띄어쓰기·따옴표·키워드 인자 순서가 달라도 정답 처리
+
+### 3-2 머신러닝 준비 (ML 챕터) 문제 수정하기
+
+- 원본은 `tools/ml_gen/u1.py ~ u8.py`(단원별 노트·문제), 공통 함수는 `tools/ml_gen/common.py`
+- 수정 후 `python3 tools/ml_gen/build.py` → `data/lessons/chML-1.js ~ chML-8.js` 재생성 (문제 id는 내용 해시라 해설·정답만 고치면 id 유지)
+- 시험 범위 밖 단원은 `js/curriculum.js`에서 해당 단원 `status`를 `"locked"`로 바꾸면 숨겨짐
 
 새 파일을 추가해도 `service-worker.js`는 수정할 필요 없음 (방문 시 자동으로 캐시에 쌓임).
 

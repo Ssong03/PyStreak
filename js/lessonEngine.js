@@ -1,4 +1,4 @@
-import { renderCodeQuestion, gradeCode } from "./codePractice.js";
+import { renderCodeQuestion, gradeCode, normForCompare } from "./codePractice.js";
 
 // 문제 렌더링 + 채점. 4가지 유형: mcq(predict 포함), fill, order, tf
 // 드래그 없이 전부 탭(클릭)으로 조작 가능하도록 설계 (모바일 친화적)
@@ -166,6 +166,8 @@ export function renderQuestion(container, question, onSubmit) {
     pre.innerHTML = `<code>${highlightCode(question.code, lang)}</code>`;
     wrap.appendChild(pre);
   }
+  // 실행 결과(노트북에 저장된 실제 출력)를 코드와 구분해서 보여줌
+  if (question.output) wrap.appendChild(renderOutput(question.output));
   // 문제에 딸린 데이터 표 (예: SQL 문제의 고객/제품/주문 테이블)
   // 코드 작성 문제는 화면이 길어지지 않게 접어서 보여줌
   if (question.type === "code" && question.tables && question.tables.length) {
@@ -265,6 +267,18 @@ export function renderQuestion(container, question, onSubmit) {
     getAnswer = () => chosenOrder.map((item) => item.origIndex);
   } else if (question.type === "code") {
     renderCodeQuestion(wrap, question, submitBtn, (fn) => (getAnswer = fn));
+  } else if (question.type === "essay") {
+    const ta = document.createElement("textarea");
+    ta.className = "essay-input";
+    ta.rows = 5;
+    ta.placeholder = "시험 답안처럼 직접 써 보세요 (핵심 용어를 넣어서 2~4문장)";
+    ta.spellcheck = false;
+    ta.addEventListener("input", () => {
+      submitBtn.disabled = ta.value.trim().length === 0;
+    });
+    wrap.appendChild(ta);
+    submitBtn.textContent = "모범 답안과 비교";
+    getAnswer = () => ta.value;
   }
 
   const actionRow = el("div", "q-actions");
@@ -274,6 +288,15 @@ export function renderQuestion(container, question, onSubmit) {
 
   submitBtn.addEventListener("click", async () => {
     const userAnswer = getAnswer();
+    if (question.type === "essay") {
+      // 서술형: 모범 답안·핵심 키워드를 보여주고 스스로 채점
+      submitBtn.disabled = true;
+      actionRow.remove();
+      const ta = wrap.querySelector(".essay-input");
+      if (ta) ta.readOnly = true;
+      wrap.appendChild(renderEssaySelfCheck(question, userAnswer, (ok) => onSubmit(ok, userAnswer)));
+      return;
+    }
     if (question.type === "code") {
       // 코드 문제는 실제 실행해서 채점 (비동기)
       submitBtn.disabled = true;
@@ -287,6 +310,59 @@ export function renderQuestion(container, question, onSubmit) {
   });
 }
 
+// 실행 결과 블록 (코드 블록과 색을 달리해 '출력'임을 구분)
+export function renderOutput(text) {
+  const box = el("div", "q-output-wrap");
+  box.appendChild(el("div", "q-output-label", "▶ 실행 결과"));
+  const pre = el("pre", "q-output");
+  pre.innerHTML = `<code>${escapeHtml(String(text))}</code>`;
+  box.appendChild(pre);
+  return box;
+}
+
+// 서술형 핵심 키워드 확인: "A|B"는 둘 중 하나만 있어도 인정. 대소문자·띄어쓰기 무시
+export function essayKeywordHits(question, text) {
+  const t = String(text || "").toLowerCase().replace(/\s+/g, "");
+  return (question.keywords || []).map((k) => ({
+    label: k.split("|")[0],
+    hit: k.split("|").some((alt) => t.includes(alt.toLowerCase().replace(/\s+/g, ""))),
+  }));
+}
+
+function renderEssaySelfCheck(question, userAnswer, done) {
+  const panel = el("div", "essay-panel");
+  panel.appendChild(el("div", "feedback-label", "📝 모범 답안"));
+  panel.appendChild(el("div", "essay-model", escapeHtml(String(question.answer))));
+  const hits = essayKeywordHits(question, userAnswer);
+  if (hits.length) {
+    const n = hits.filter((h) => h.hit).length;
+    panel.appendChild(el("div", "feedback-label", `🔑 핵심 키워드 — 내 답안에 ${n}/${hits.length}개`));
+    const chips = el("div", "kw-chips");
+    hits.forEach((h) => chips.appendChild(el("span", "kw-chip " + (h.hit ? "hit" : "miss"), `${h.hit ? "✓" : "✗"} ${escapeHtml(h.label)}`)));
+    panel.appendChild(chips);
+  }
+  panel.appendChild(el("div", "essay-ask", "모범 답안과 비교해서 스스로 채점해 주세요. (키워드는 참고용)"));
+  const row = el("div", "essay-grade-row");
+  const yes = el("button", "btn btn-primary", "✅ 핵심을 다 썼어요");
+  const no = el("button", "btn btn-secondary", "❌ 빠진 내용이 있어요");
+  yes.type = no.type = "button";
+  const lock = () => {
+    yes.disabled = no.disabled = true;
+  };
+  yes.addEventListener("click", () => {
+    lock();
+    done(true);
+  });
+  no.addEventListener("click", () => {
+    lock();
+    done(false);
+  });
+  row.appendChild(yes);
+  row.appendChild(no);
+  panel.appendChild(row);
+  return panel;
+}
+
 export function checkAnswer(question, userAnswer) {
   switch (question.type) {
     case "mcq":
@@ -295,6 +371,11 @@ export function checkAnswer(question, userAnswer) {
     case "tf":
       return Boolean(userAnswer) === Boolean(question.answer);
     case "fill": {
+      // 파이썬 코드 빈칸은 띄어쓰기·따옴표(' / ")·키워드 인자 순서를 무시하고 비교
+      if (question.lang === "python") {
+        const accepted = [question.answer, ...(question.acceptableAnswers || [])].map((a) => normForCompare(a, question));
+        return accepted.includes(normForCompare(userAnswer, question));
+      }
       // SQL은 키워드 대소문자를 구분하지 않으므로 lang이 sql이면 대소문자 무시하고 비교
       const ci = question.lang === "sql" || question.ignoreCase;
       const norm = (v) => (ci ? normalize(v).toUpperCase() : normalize(v));
@@ -359,6 +440,7 @@ export function correctAnswerDisplay(question) {
     case "predict":
     case "fill":
     case "code":
+    case "essay":
       return question.answer;
     case "tf":
       return question.answer ? "참 (True)" : "거짓 (False)";

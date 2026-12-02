@@ -613,3 +613,45 @@ button { font-family: inherit; }
 .wrong-detail .feedback-answer code { white-space: pre-wrap; display: inline-block; vertical-align: top; }
 .wrong-detail .feedback-concept { background: #f3fbff; }
 a.btn-mini { display: inline-block; }
+
+/* ---------- 실행 결과 블록 (머신러닝 챕터: 노트북에 저장된 실제 출력) ---------- */
+.q-output-wrap { margin: -6px 0 16px 0; }
+.q-output-label { font-size: 12px; font-weight: 800; color: #0b7fb5; margin-bottom: 4px; }
+.q-output {
+  background: #f3f8fc;
+  color: #1f2d3a;
+  border: 2px solid #cfe6f5;
+  padding: 12px;
+  border-radius: 12px;
+  overflow-x: auto;
+  font-size: 13px;
+  margin: 0;
+  white-space: pre;
+}
+.q-output code { font-family: "Fira Code", Consolas, monospace; }
+
+/* ---------- 서술형(이론) 문제: 직접 쓰고 모범 답안과 비교해 스스로 채점 ---------- */
+.essay-input {
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.55;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-border);
+  background: #fff;
+  color: var(--text);
+  resize: vertical;
+  font-family: inherit;
+}
+.essay-input:focus { outline: none; border-color: var(--blue); }
+.essay-input[readonly] { background: var(--gray-bg); }
+.essay-panel { margin-top: 12px; padding: 12px; border-radius: 12px; border: 2px solid #cfe6f5; background: #f3fbff; }
+.essay-model { font-size: 14px; line-height: 1.6; white-space: pre-line; margin-bottom: 10px; }
+.kw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.kw-chip { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: #eef2f5; color: var(--text); }
+.kw-chip.hit { background: #d7ffb8; color: var(--green-dark); }
+.kw-chip.miss { background: #ffdfe0; color: #c62828; }
+.essay-ask { font-size: 13px; color: var(--text-light); margin-bottom: 8px; }
+.essay-grade-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.essay-grade-row .btn { flex: 1; min-width: 140px; margin-top: 0; font-size: 15px; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+.wrong-detail .essay-model { background: #fff; padding: 8px 10px; border-radius: 10px; }
