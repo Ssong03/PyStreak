@@ -129,6 +129,31 @@ export function renderTable(t) {
   return wrap;
 }
 
+// 문제에 딸린 릴레이션(테이블) 묶음: 기본은 펼쳐서 보여주고, 접으면 그 선택을 이 기기에서 기억
+// (코드 작성 문제에서 표가 길어 답안 칸까지 스크롤이 길어질 때 접어 둘 수 있게)
+const TABLES_OPEN_KEY = "pystreak_tables_open";
+function tablesOpenPref() {
+  try {
+    return localStorage.getItem(TABLES_OPEN_KEY) !== "0";
+  } catch (e) {
+    return true;
+  }
+}
+export function renderTablesBlock(tables, lang) {
+  const det = el("details", "q-tables");
+  det.open = tablesOpenPref();
+  const names = tables.map((t) => escapeHtml(t.caption || "")).filter(Boolean).join(", ");
+  const label = lang === "python" ? "📋 표" : "📋 릴레이션";
+  det.appendChild(el("summary", null, `${label}${names ? ` (${names})` : ""}`));
+  tables.forEach((t) => det.appendChild(renderTable(t)));
+  det.addEventListener("toggle", () => {
+    try {
+      localStorage.setItem(TABLES_OPEN_KEY, det.open ? "1" : "0");
+    } catch (e) {}
+  });
+  return det;
+}
+
 function el(tag, className, html) {
   const e = document.createElement(tag);
   if (className) e.className = className;
@@ -170,16 +195,10 @@ export function renderQuestion(container, question, onSubmit) {
   if (question.output) wrap.appendChild(renderOutput(question.output));
   // 문제에 딸린 데이터 표 (예: SQL 문제의 고객/제품/주문 테이블)
   // 코드 작성 문제는 화면이 길어지지 않게 접어서 보여줌
-  if (question.type === "code" && question.tables && question.tables.length) {
-    const det = el("details", "q-tables");
-    det.appendChild(el("summary", null, `📋 테이블 보기 (${question.tables.map((t) => escapeHtml(t.caption || "")).join(", ")})`));
-    question.tables.forEach((t) => det.appendChild(renderTable(t)));
-    wrap.appendChild(det);
-  } else {
-    (question.tables || []).forEach((t) => wrap.appendChild(renderTable(t)));
-  }
+  if (question.tables && question.tables.length) wrap.appendChild(renderTablesBlock(question.tables, lang));
 
   let getAnswer = () => null;
+  let markResult = () => {}; // 채점 후 문제 화면에 정답/내 오답 표시 (객관식·OX)
   const submitBtn = el("button", "btn btn-primary submit-btn", "확인");
   submitBtn.disabled = true;
 
@@ -208,6 +227,13 @@ export function renderQuestion(container, question, onSubmit) {
     });
     wrap.appendChild(list);
     getAnswer = () => (answerMap ? answerMap[selected] : selected);
+    markResult = () => {
+      choices.forEach((choice, i) => {
+        const isAnswer = answerMap ? answerMap[choice] === Boolean(question.answer) : normalize(choice) === normalize(question.answer);
+        if (isAnswer) buttons[i].classList.add("is-answer");
+        else if (choice === selected) buttons[i].classList.add("is-wrong");
+      });
+    };
   } else if (question.type === "fill") {
     const inputWrap = el("div", "q-fill");
     const input = document.createElement("input");
@@ -286,14 +312,23 @@ export function renderQuestion(container, question, onSubmit) {
   wrap.appendChild(actionRow);
   container.appendChild(wrap);
 
+  // 채점 후에는 문제를 잠금: 답안지를 내려 문제를 다시 볼 때 '확인'을 또 눌러 두 번 기록되는 일 방지
+  let locked = false;
+  function lock() {
+    locked = true;
+    wrap.classList.add("answered");
+    actionRow.style.display = "none";
+    wrap.querySelectorAll(".fill-input, .code-input, .essay-input").forEach((e) => (e.readOnly = true));
+  }
+
   submitBtn.addEventListener("click", async () => {
+    if (locked) return;
     const userAnswer = getAnswer();
     if (question.type === "essay") {
       // 서술형: 모범 답안·핵심 키워드를 보여주고 스스로 채점
       submitBtn.disabled = true;
+      lock();
       actionRow.remove();
-      const ta = wrap.querySelector(".essay-input");
-      if (ta) ta.readOnly = true;
       wrap.appendChild(renderEssaySelfCheck(question, userAnswer, (ok) => onSubmit(ok, userAnswer)));
       return;
     }
@@ -301,11 +336,15 @@ export function renderQuestion(container, question, onSubmit) {
       // 코드 문제는 실제 실행해서 채점 (비동기)
       submitBtn.disabled = true;
       submitBtn.textContent = "채점 중…";
+      locked = true;
       const { correct, extraHtml } = await gradeCode(question, userAnswer);
+      lock();
       onSubmit(correct, userAnswer, extraHtml);
       return;
     }
     const correct = checkAnswer(question, userAnswer);
+    lock();
+    markResult(userAnswer);
     onSubmit(correct, userAnswer);
   });
 }

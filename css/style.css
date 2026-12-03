@@ -655,3 +655,47 @@ a.btn-mini { display: inline-block; }
 .essay-grade-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .essay-grade-row .btn { flex: 1; min-width: 140px; margin-top: 0; font-size: 15px; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
 .wrong-detail .essay-model { background: #fff; padding: 8px 10px; border-radius: 10px; }
+
+/* ---------- 답안지 내리기 / 이전 문제 보기 / 릴레이션 접기 ---------- */
+.feedback-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.feedback-head .feedback-title { flex: 1; margin-bottom: 0; }
+.fb-toggle {
+  flex: none;
+  border: 2px solid rgba(0,0,0,.14);
+  background: rgba(255,255,255,.75);
+  border-radius: 10px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.feedback.collapsed .feedback-body { display: none; }
+.feedback.collapsed { padding-top: 12px; }
+.feedback.collapsed .feedback-head { margin-bottom: 10px; }
+.tool-btn:disabled { opacity: .4; cursor: not-allowed; }
+.q-tables summary::after { content: " · 탭해서 접기"; font-weight: 600; }
+.q-tables:not([open]) summary::after { content: " · 탭해서 펼치기"; }
+.q-tables:not([open]) summary { color: var(--blue); }
+.prev-view .prev-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 15px; }
+.prev-tag { font-size: 12px; font-weight: 900; color: #fff; background: var(--blue); padding: 3px 8px; border-radius: 8px; }
+.prev-result { font-size: 13px; font-weight: 800; }
+.prev-result.right { color: var(--green-dark, #46a302); }
+.prev-result.wrong { color: #ea2b2b; }
+.prev-nav { display: flex; gap: 8px; margin: 0 0 14px 0; align-items: stretch; }
+.prev-nav .tool-btn { flex: none; }
+.prev-nav .prev-back { flex: 1; margin-top: 0; padding: 8px 10px; font-size: 14px; }
+.prev-view .prev-nav:last-child { margin-top: 16px; }
+.prev-mine { border: 2px solid; border-radius: 12px; padding: 10px 12px; margin: 10px 0 12px 0; font-size: 14px; }
+.prev-mine.right { border-color: var(--green); background: #f1ffe6; }
+.prev-mine.wrong { border-color: var(--red); background: #fff1f1; }
+.prev-mine code { display: block; white-space: pre-wrap; word-break: break-word; background: rgba(0,0,0,.05); padding: 6px 8px; border-radius: 8px; font-size: 13px; }
+.prev-extra { margin-top: 10px; }
+.wrong-choice.mine-wrong { border-color: var(--red); background: #fff1f1; color: #c62828; }
+.q.answered .q-choices, .q.answered .q-order-pool, .q.answered .q-order-built,
+.q.answered .code-tools, .q.answered .block-panel { pointer-events: none; }
+.choice-btn.is-answer { border-color: var(--green); background: #f0fbe8; }
+.choice-btn.is-answer::before { content: "✓ "; color: var(--green-dark); font-weight: 900; }
+.choice-btn.is-wrong { border-color: var(--red); background: #fff1f1; }
+.choice-btn.is-wrong::before { content: "✗ "; color: #ea2b2b; font-weight: 900; }

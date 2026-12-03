@@ -15,7 +15,7 @@ import {
   clearLessonProgress,
   DAILY_GOAL,
 } from "./state.js";
-import { renderQuestion, correctAnswerDisplay, renderNote, highlightCode, renderTable, renderOutput } from "./lessonEngine.js";
+import { renderQuestion, correctAnswerDisplay, renderNote, highlightCode, renderTable, renderOutput, renderTablesBlock } from "./lessonEngine.js";
 import {
   getSavedUid,
   saveUid,
@@ -197,6 +197,12 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
   let correctCount = saved?.correct || 0;
   let totalXP = saved?.xp || 0;
   let retry = (saved?.retry || []).map((id) => byId.get(id)).filter(Boolean);
+  // 푼 문제 기록 (이전 문제 보기용): { id, q, n(본 문제 번호, 다시 풀기는 null), ua(내 답), c(정답 여부), x(실행 결과 html) }
+  // 이어 풀기를 위해 id·번호·내 답·정답 여부만 저장 (실행 결과 html은 이번 접속 동안만)
+  const history = (saved?.hist || [])
+    .map((h) => ({ ...h, q: byId.get(h.id) }))
+    .filter((h) => h.q);
+  let awaitingNext = false; // 방금 채점한 문제의 답안지가 떠 있는 상태 (그 문제는 history 마지막 항목)
 
   root.innerHTML = "";
   root.appendChild(headerBar());
@@ -206,6 +212,10 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
   homeBtn.type = "button";
   homeBtn.addEventListener("click", () => location.assign(mode === "review" ? opts.backHref || "#/wrong" : "#/home"));
   toolbar.appendChild(homeBtn);
+  const prevBtn = el("button", "tool-btn", "◀ 이전");
+  prevBtn.type = "button";
+  prevBtn.title = "이전 문제 보기";
+  toolbar.appendChild(prevBtn);
   const counter = el("div", "tool-counter");
   toolbar.appendChild(counter);
   const noteBtn = el("button", "tool-btn", "📖 개념 보기");
@@ -220,10 +230,18 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
 
   const qContainer = el("div", "screen lesson");
   root.appendChild(qContainer);
+  // 이전 문제 보기 화면: 지금 문제 화면(qContainer)은 숨기기만 해서, 입력하던 답·답안지가 그대로 남아 있음
+  const prevView = el("div", "screen lesson prev-view");
+  prevView.style.display = "none";
+  root.appendChild(prevView);
+  let viewPos = -1;
+  let savedScroll = 0;
 
   function current() {
     return phase === "main" ? questions[idx] : retry[0];
   }
+
+  const clip = (v) => (typeof v === "string" && v.length > 4000 ? v.slice(0, 4000) : v ?? null);
 
   function save() {
     if (mode !== "lesson") return;
@@ -235,8 +253,76 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
       xp: totalXP,
       retry: retry.map((q) => q.id),
       total: questions.length,
+      hist: history.slice(-80).map((h) => ({ id: h.id, n: h.n ?? null, ua: clip(h.ua), c: !!h.c })),
       updated: Date.now(),
     });
+  }
+
+  // ---- 이전 문제 보기
+  function lastViewable() {
+    return awaitingNext ? history.length - 2 : history.length - 1;
+  }
+  function updatePrevBtn() {
+    prevBtn.disabled = viewPos === -1 ? lastViewable() < 0 : viewPos <= 0;
+  }
+  function openPrev(pos) {
+    if (pos < 0 || pos > lastViewable()) return;
+    if (viewPos === -1) savedScroll = window.scrollY;
+    viewPos = pos;
+    qContainer.style.display = "none";
+    prevView.style.display = "";
+    renderPrevView();
+    updatePrevBtn();
+    window.scrollTo(0, 0);
+  }
+  function closePrev() {
+    viewPos = -1;
+    prevView.style.display = "none";
+    prevView.innerHTML = "";
+    qContainer.style.display = "";
+    updatePrevBtn();
+    window.scrollTo(0, savedScroll);
+  }
+  prevBtn.addEventListener("click", () => openPrev(viewPos === -1 ? lastViewable() : viewPos - 1));
+
+  function renderPrevView() {
+    const h = history[viewPos];
+    const q = h.q;
+    prevView.innerHTML = "";
+    const head = el(
+      "div",
+      "prev-head",
+      `<span class="prev-tag">이전 문제 보기</span><b>${h.n ? `${h.n}번` : "🔁 다시 풀기"}</b><span class="prev-result ${h.c ? "right" : "wrong"}">${
+        h.c ? "✅ 맞힘" : "❌ 틀림"
+      }</span>`
+    );
+    prevView.appendChild(head);
+    const nav = () => {
+      const row = el("div", "prev-nav");
+      const older = el("button", "tool-btn", "◀ 더 이전");
+      older.type = "button";
+      older.disabled = viewPos <= 0;
+      older.addEventListener("click", () => openPrev(viewPos - 1));
+      const newer = el("button", "tool-btn", "다음 ▶");
+      newer.type = "button";
+      newer.disabled = viewPos >= lastViewable();
+      newer.addEventListener("click", () => openPrev(viewPos + 1));
+      const back = el("button", "btn btn-primary prev-back", "↩ 지금 문제로");
+      back.type = "button";
+      back.addEventListener("click", closePrev);
+      row.appendChild(older);
+      row.appendChild(newer);
+      row.appendChild(back);
+      return row;
+    };
+    prevView.appendChild(nav());
+    prevView.appendChild(el("div", "q-prompt", escapeHtml(q.prompt)));
+    prevView.appendChild(
+      el("div", "prev-mine " + (h.c ? "right" : "wrong"), `<div class="feedback-label">내 답</div><code>${escapeHtml(userAnswerDisplay(q, h.ua))}</code>`)
+    );
+    prevView.appendChild(renderQuestionStatic(q, { mine: h.ua }));
+    if (h.x) prevView.appendChild(el("div", "prev-extra", h.x));
+    prevView.appendChild(nav());
   }
 
   function unitOf(q) {
@@ -280,7 +366,12 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
     updateBars();
     const q = current();
     window.scrollTo(0, 0);
+    awaitingNext = false;
+    qContainer.style.paddingBottom = "";
+    updatePrevBtn();
     renderQuestion(qContainer, q, (correct, userAnswer, extraHtml) => {
+      history.push({ id: q.id, q, n: phase === "main" ? idx + 1 : null, ua: userAnswer, c: correct, x: extraHtml || "" });
+      awaitingNext = true;
       if (phase === "main") {
         totalXP += recordAnswer(unitOf(q), q.id, correct, mode === "review" ? "review" : "normal");
         if (correct) correctCount++;
@@ -299,6 +390,9 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
 
   function showRetryIntro() {
     updateBars();
+    awaitingNext = false;
+    qContainer.style.paddingBottom = "";
+    updatePrevBtn();
     qContainer.innerHTML = "";
     const box = el(
       "div",
@@ -333,9 +427,13 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
     const title =
       q.type === "essay" ? (correct ? "잘 썼어요! ✅" : "빠진 내용을 다시 정리해요 ❌") : correct ? "정답이에요! ✅" : "아쉬워요 ❌";
     fb.innerHTML = `
-      <div class="feedback-title">${title}${
-        !correct && phase === "main" ? '<span class="feedback-note">끝에 다시 나와요 · 오답노트 저장</span>' : ""
-      }</div>
+      <div class="feedback-head">
+        <div class="feedback-title">${title}${
+          !correct && phase === "main" ? '<span class="feedback-note">끝에 다시 나와요 · 오답노트 저장</span>' : ""
+        }</div>
+        <button type="button" class="fb-toggle">▼ 답안지 내리기</button>
+      </div>
+      <div class="feedback-body">
       ${
         showAnswer
           ? `<div class="feedback-answer">${q.type === "code" ? "모범 답안:" : "정답:"} <code>${escapeHtml(
@@ -354,6 +452,7 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
           ? `<div class="feedback-concept"><div class="feedback-label">📘 개념 정리</div>${escapeHtml(q.concept)}</div>`
           : ""
       }
+      </div>
     `;
     let label = "다음";
     if (isFinished()) label = "완료";
@@ -363,6 +462,19 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
     fb.appendChild(nextBtn);
     qContainer.appendChild(fb);
     nextBtn.addEventListener("click", showQuestion);
+
+    // 답안지 내리기/올리기: 내리면 제목과 '다음' 버튼만 남고 문제를 다시 볼 수 있음
+    const toggle = fb.querySelector(".fb-toggle");
+    const fitPadding = () => {
+      qContainer.style.paddingBottom = `${fb.offsetHeight + 24}px`;
+    };
+    toggle.addEventListener("click", () => {
+      const collapsed = fb.classList.toggle("collapsed");
+      toggle.textContent = collapsed ? "▲ 답안지 올리기" : "▼ 답안지 내리기";
+      fitPadding();
+    });
+    fitPadding();
+    updatePrevBtn();
   }
 
   showQuestion();
@@ -554,7 +666,16 @@ function startWrongPractice(items, backHref) {
   });
 }
 
-function renderQuestionStatic(q) {
+// 내가 낸 답을 사람이 읽을 수 있는 글로 (이전 문제 보기용)
+function userAnswerDisplay(q, ua) {
+  if (ua === null || ua === undefined || ua === "") return "(답 없음)";
+  if (q.type === "tf") return ua === true ? "참 (True)" : ua === false ? "거짓 (False)" : String(ua);
+  if (q.type === "order" && Array.isArray(ua)) return ua.map((i) => q.lines[i]).join("\n");
+  return String(ua);
+}
+
+// opts.mine: 객관식에서 내가 고른 보기를 표시 (이전 문제 보기)
+function renderQuestionStatic(q, opts = {}) {
   const box = el("div", "wrong-detail");
   const lang = q.lang || "python";
   if (q.code && q.type !== "order") {
@@ -563,7 +684,7 @@ function renderQuestionStatic(q) {
     box.appendChild(pre);
   }
   if (q.output) box.appendChild(renderOutput(q.output));
-  (q.tables || []).forEach((t) => box.appendChild(renderTable(t)));
+  if (q.tables && q.tables.length) box.appendChild(renderTablesBlock(q.tables, lang));
   if (q.type === "essay") {
     box.appendChild(el("div", "feedback-label", "📝 모범 답안"));
     box.appendChild(el("div", "essay-model", escapeHtml(String(q.answer))));
@@ -574,7 +695,15 @@ function renderQuestionStatic(q) {
   } else if (q.type === "mcq" || q.type === "predict") {
     const ul = el("div", "wrong-choices");
     q.choices.forEach((c) => {
-      ul.appendChild(el("div", "wrong-choice" + (c === q.answer ? " right" : ""), (c === q.answer ? "✓ " : "") + escapeHtml(String(c))));
+      const right = c === q.answer;
+      const mineWrong = !right && opts.mine !== undefined && c === opts.mine;
+      ul.appendChild(
+        el(
+          "div",
+          "wrong-choice" + (right ? " right" : "") + (mineWrong ? " mine-wrong" : ""),
+          (right ? "✓ " : mineWrong ? "✗ 내 선택 · " : "") + escapeHtml(String(c))
+        )
+      );
     });
     box.appendChild(ul);
   } else {
