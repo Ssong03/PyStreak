@@ -113,7 +113,7 @@ function sameResult(a, b, { ordered = false, columns = false } = {}) {
 export function normCode(s, caseInsensitive) {
   let t = String(s).replace(/;\s*$/g, "").replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
   t = t.replace(/'/g, '"').replace(/\s+/g, " ").trim();
-  t = t.replace(/\s*([(),;.=:{}\[\]<>+*\-])\s*/g, "$1");
+  t = t.replace(/\s*([(),;.=:{}\[\]<>+*\-\/@%])\s*/g, "$1");
   return caseInsensitive ? t.toUpperCase() : t;
 }
 

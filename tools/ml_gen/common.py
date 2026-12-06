@@ -139,7 +139,7 @@ def _validate(unit_id, q):
         assert not set(q["blocks"]) & set(q["distractors"]), f"블록과 오답 블록이 겹침 — {q['prompt'][:40]}"
 
 
-def finalize(unit_id, title, note, questions, out_path):
+def finalize(unit_id, title, note, questions, out_path, chapter_id="ML", header=None):
     main = [q for q in questions if q["type"] != "code"]
     direct = [q for q in questions if q["type"] == "code"]
     ordered = main + direct  # 직접 입력 문제는 항상 맨 뒤
@@ -154,10 +154,10 @@ def finalize(unit_id, title, note, questions, out_path):
         final.append(q)
     for page in note:
         assert page.get("title") and page.get("blocks"), page
-    data = {"id": unit_id, "chapterId": "ML", "title": title, "note": note, "questions": final}
+    data = {"id": unit_id, "chapterId": chapter_id, "title": title, "note": note, "questions": final}
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("// 자동 생성: tools/ml_gen (python3 tools/ml_gen/build.py)\n"
-                "// 문제의 실행 결과·수치는 자료 노트북(.ipynb)에 저장된 실제 출력 기준\n")
+        f.write(header or ("// 자동 생성: tools/ml_gen (python3 tools/ml_gen/build.py)\n"
+                           "// 문제의 실행 결과·수치는 자료 노트북(.ipynb)에 저장된 실제 출력 기준\n"))
         f.write("export default " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n")
     counts = {}
     for q in final:

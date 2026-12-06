@@ -699,3 +699,42 @@ a.btn-mini { display: inline-block; }
 .choice-btn.is-answer::before { content: "✓ "; color: var(--green-dark); font-weight: 900; }
 .choice-btn.is-wrong { border-color: var(--red); background: #fff1f1; }
 .choice-btn.is-wrong::before { content: "✗ "; color: #ea2b2b; font-weight: 900; }
+
+/* ---------- 수식(KaTeX) · 코드 변경 추적 블록 (인공지능 수학 단원) ---------- */
+.katex { font-size: 1.06em; }
+.katex-display { margin: 6px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.q-prompt .katex-display, .feedback .katex-display { white-space: normal; }
+.tok-blank { background: #6b5800; color: #ffe066; border-radius: 3px; padding: 0 1px; font-weight: 700; }
+.hl-line { display: inline-block; min-width: 100%; background: rgba(255, 214, 0, 0.22); box-shadow: inset 3px 0 0 #ffd600; }
+.note-math {
+  background: #f2f7fe;
+  border: 1.5px solid #cfe0f7;
+  border-left: 4px solid #1c7ed6;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 6px 0 10px 0;
+  font-size: 14px;
+  text-align: center;
+  line-height: 2.4;
+}
+.note-key {
+  background: #262a31;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 8px 0 12px 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.note-diff { margin: 6px 0 12px 0; }
+.diff-label { font-size: 12px; font-weight: 900; color: #fff; padding: 5px 10px; border-radius: 10px 10px 0 0; }
+.diff-label.before { background: #d9534f; }
+.diff-label.after { background: #3a9a5b; margin-top: 8px; }
+.note-diff .q-code { border-radius: 0 0 12px 12px; margin: 0; font-size: 12.5px; }
+.cm-card { border: 1.5px solid var(--gray-border); border-radius: 12px; overflow: hidden; margin: 6px 0 10px 0; }
+.cm-card .q-code { margin: 0; border-radius: 0; font-size: 12.5px; }
+.cm-math { padding: 6px 12px 10px 12px; background: #fbfcff; font-size: 14px; }
+.cm-tex { text-align: center; line-height: 2.4; padding: 4px 0; }
+.cm-note { font-size: 12.5px; color: var(--text-light); line-height: 1.5; margin-top: 4px; }

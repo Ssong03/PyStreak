@@ -25,8 +25,10 @@ import {
   formatBirthdate,
 } from "./auth.js";
 import { fetchTopUsers, fetchMyRank } from "./leaderboard.js";
+import { startMathRendering } from "./math.js";
 
 const root = document.getElementById("app");
+startMathRendering(root); // \( \) · \[ \] 수식이 있는 화면만 KaTeX로 변환
 
 function unitFilePath(unitId) {
   const [major, minor] = unitId.split(".");
@@ -40,6 +42,12 @@ async function loadUnitModule(unitId) {
 
 async function loadUnitQuestions(unitId) {
   return (await loadUnitModule(unitId)).questions;
+}
+
+// 정답 표시: 보통은 코드 상자, 수식(\( \))이 든 객관식 정답은 KaTeX가 그릴 수 있게 일반 텍스트로
+function answerHtml(ans) {
+  const t = escapeHtml(String(ans));
+  return /\\\(|\\\[/.test(String(ans)) ? `<span class="answer-math">${t}</span>` : `<code>${t}</code>`;
 }
 
 function el(tag, className, html) {
@@ -436,9 +444,7 @@ function runLessonSession(questions, unitId, unitTitle, opts = {}) {
       <div class="feedback-body">
       ${
         showAnswer
-          ? `<div class="feedback-answer">${q.type === "code" ? "모범 답안:" : "정답:"} <code>${escapeHtml(
-              String(correctAnswerDisplay(q))
-            )}</code></div>`
+          ? `<div class="feedback-answer">${q.type === "code" ? "모범 답안:" : "정답:"} ${answerHtml(correctAnswerDisplay(q))}</div>`
           : ""
       }
       ${extraHtml || ""}
@@ -708,7 +714,7 @@ function renderQuestionStatic(q, opts = {}) {
     box.appendChild(ul);
   } else {
     const label = q.type === "code" ? "모범 답안" : q.type === "order" ? "올바른 순서" : "정답";
-    box.appendChild(el("div", "feedback-answer", `${label}: <code>${escapeHtml(String(correctAnswerDisplay(q)))}</code>`));
+    box.appendChild(el("div", "feedback-answer", `${label}: ${answerHtml(correctAnswerDisplay(q))}`));
   }
   if (q.explanation)
     box.appendChild(el("div", "feedback-explain", `<div class="feedback-label">🔎 해설</div>${escapeHtml(q.explanation)}`));

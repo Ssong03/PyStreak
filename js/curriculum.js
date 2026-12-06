@@ -5,6 +5,18 @@
 // hideId: true면 챕터 헤더에 "id." 접두어를 붙이지 않음 (번호 없는 특별 챕터용)
 export const CURRICULUM = [
   {
+    // 인공지능 수학 기말 대비: 11/02~12/02 실습 코드에서 바뀌는 줄과 계산식
+    // 문제 원본: tools/ai_gen/u1.py → python3 tools/ai_gen/build.py 로 data/lessons/chAI-1.js 재생성
+    id: "AI",
+    hideId: true,
+    title: "3-2 인공지능 수학 준비",
+    icon: "🧮",
+    status: "locked",
+    units: [
+      { id: "AI.1", title: "역전파 코드 변경 추적 — 바뀌는 줄·계산식 빈칸 채우기", status: "ready" },
+    ],
+  },
+  {
     id: "DB",
     hideId: true,
     title: "3-2 데이터베이스 준비",

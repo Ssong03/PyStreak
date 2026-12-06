@@ -35,7 +35,8 @@ export function highlightPython(code) {
 function highlightPlain(segment) {
   return segment
     .replace(PY_KEYWORDS, '<span class="tok-kw">$1</span>')
-    .replace(/\b(\d+\.?\d*)\b/g, '<span class="tok-num">$1</span>');
+    .replace(/\b(\d+\.?\d*)\b/g, '<span class="tok-num">$1</span>')
+    .replace(/_{4,}/g, '<span class="tok-blank">$&</span>'); // 빈칸 문제의 ____ 강조
 }
 
 // SQL 하이라이터: 주석(--) -> 문자열('...', "...") -> 키워드(대소문자 무시) -> 숫자
@@ -431,9 +432,38 @@ export function checkAnswer(question, userAnswer) {
   }
 }
 
+// 코드 줄 앞에 ">>"를 붙이면 그 줄을 노란색으로 강조 (직전 챕터에서 바뀐 줄 표시용)
+export function highlightCodeLines(code, lang) {
+  if (!/^>>/m.test(code)) return highlightCode(code, lang);
+  return code
+    .split("\n")
+    .map((line) =>
+      line.startsWith(">>")
+        ? `<span class="hl-line">${highlightCode(line.slice(2), lang) || " "}</span>`
+        : highlightCode(line, lang)
+    )
+    .join("\n");
+}
+
+// 노트의 가운데 수식: 좁은 휴대폰 화면에서 잘리지 않도록 인라인(\displaystyle)으로 그림
+// - 나란히 쓴 식(\qquad 로 띄운 것)은 한 줄에 하나씩 → 손으로 따라 적기 좋게
+// - 그래도 긴 식은 =, → 뒤에서 자동 줄바꿈
+function blockTex(tex) {
+  const parts = tex.split(/\\qquad/).map((t) => t.trim().replace(/,$/, ""));
+  return `\\(\\displaystyle ${parts.join(" \\\\ \\displaystyle ")}\\)`;
+}
+
+function codePre(code, lang, extraClass) {
+  const pre = el("pre", "q-code note-code" + (extraClass ? " " + extraClass : ""));
+  pre.innerHTML = `<code>${highlightCodeLines(code, lang)}</code>`;
+  return pre;
+}
+
 // 소단원 시작 전 보여주는 요약노트 렌더링. 블록 타입: h(소제목), p(문단),
 // code(코드 예시, lang 지정 가능), list(글머리 목록), tip(강조 박스),
-// table(데이터 표), warn(시험 주의 박스).
+// table(데이터 표), warn(시험 주의 박스),
+// math(가운데 정렬 수식 — tex에 KaTeX 문법), key(검은 강조 박스),
+// diff(before/after 코드 비교), cm(코드 한 덩어리 + 그 아래 대응 수식 카드들).
 export function renderNote(container, blocks) {
   container.innerHTML = "";
   (blocks || []).forEach((block) => {
@@ -444,10 +474,35 @@ export function renderNote(container, blocks) {
       case "p":
         container.appendChild(el("p", "note-p", escapeHtml(block.text)));
         break;
-      case "code": {
-        const pre = el("pre", "q-code note-code");
-        pre.innerHTML = `<code>${highlightCode(block.code, block.lang)}</code>`;
-        container.appendChild(pre);
+      case "code":
+        container.appendChild(codePre(block.code, block.lang));
+        break;
+      case "math":
+        container.appendChild(el("div", "note-math", escapeHtml(blockTex(block.tex))));
+        break;
+      case "key":
+        container.appendChild(el("div", "note-key", escapeHtml(block.text)));
+        break;
+      case "diff": {
+        const box = el("div", "note-diff");
+        box.appendChild(el("div", "diff-label before", `BEFORE · ${escapeHtml(block.beforeLabel || "")}`));
+        box.appendChild(codePre(block.before, block.lang, "diff-before"));
+        box.appendChild(el("div", "diff-label after", `AFTER · ${escapeHtml(block.afterLabel || "")}`));
+        box.appendChild(codePre(block.after, block.lang, "diff-after"));
+        container.appendChild(box);
+        break;
+      }
+      case "cm": {
+        // 코드 ↔ 계산식 대응: 화면이 좁아도 읽히도록 위(코드)·아래(수식)로 쌓음
+        (block.rows || []).forEach((row) => {
+          const card = el("div", "cm-card");
+          card.appendChild(codePre(row.code, block.lang, "cm-code"));
+          const mathBox = el("div", "cm-math");
+          (row.tex || []).forEach((t) => mathBox.appendChild(el("div", "cm-tex", escapeHtml(blockTex(t)))));
+          if (row.note) mathBox.appendChild(el("div", "cm-note", escapeHtml(row.note)));
+          card.appendChild(mathBox);
+          container.appendChild(card);
+        });
         break;
       }
       case "table":

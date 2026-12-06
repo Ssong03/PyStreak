@@ -1,6 +1,6 @@
 // 오프라인 지원: 앱 셸은 설치 시 미리 캐싱하고, 나머지(특히 소단원 문제 데이터)는
 // 처음 방문할 때 자동으로 캐시에 쌓인다. 새 챕터를 추가해도 이 파일은 수정할 필요 없음.
-const CACHE_VERSION = "pystreak-v11";
+const CACHE_VERSION = "pystreak-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -15,6 +15,10 @@ const APP_SHELL = [
   "./js/leaderboard.js",
   "./js/codePractice.js",
   "./js/sqlSetups.js",
+  "./js/math.js",
+  "./vendor/katex/katex.min.js",
+  "./vendor/katex/katex.min.css",
+  "./vendor/katex/contrib/auto-render.min.js",
   "./vendor/sql-wasm.js",
   "./vendor/sql-wasm.wasm",
   "./icons/icon-192.png",

@@ -94,6 +94,14 @@ python -m http.server 8000
 - 수정 후 `python3 tools/ml_gen/build.py` → `data/lessons/chML-1.js ~ chML-8.js` 재생성 (문제 id는 내용 해시라 해설·정답만 고치면 id 유지)
 - 시험 범위 밖 단원은 `js/curriculum.js`에서 해당 단원 `status`를 `"locked"`로 바꾸면 숨겨짐
 
+### 3-2 인공지능 수학 준비 (AI 챕터) 문제 수정하기
+
+- 원본은 `tools/ai_gen/notes.py`(노트) · `tools/ai_gen/qs.py`(문제), 수정 후 `python3 tools/ai_gen/build.py` → `data/lessons/chAI-1.js` 재생성
+- 노트·문제·해설 텍스트에서 `$...$`(인라인) · `$$...$$`(가운데) 로 쓴 수식은 빌드 시 `\( \)` · `\[ \]` 로 바뀌고, 앱에서 KaTeX(`vendor/katex`, `js/math.js`)가 그려 줌.
+  KaTeX는 화면에 수식 표기가 있을 때만 불러오므로 다른 챕터에는 영향이 없음
+- 노트 블록 추가 타입: `math`(가운데 수식) · `key`(검은 강조 박스) · `diff`(BEFORE/AFTER 코드) · `cm`(코드 + 아래 대응 수식).
+  코드 줄 앞의 `>>` 는 그 줄을 노란색으로 강조 (직전 챕터에서 바뀐 줄)
+
 새 파일을 추가해도 `service-worker.js`는 수정할 필요 없음 (방문 시 자동으로 캐시에 쌓임).
 
 ## 현재 진행 상태
