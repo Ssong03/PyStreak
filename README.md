@@ -94,6 +94,12 @@ python -m http.server 8000
 - 수정 후 `python3 tools/ml_gen/build.py` → `data/lessons/chML-1.js ~ chML-8.js` 재생성 (문제 id는 내용 해시라 해설·정답만 고치면 id 유지)
 - 시험 범위 밖 단원은 `js/curriculum.js`에서 해당 단원 `status`를 `"locked"`로 바꾸면 숨겨짐
 
+### 3-2 머신러닝 기말 (MF 챕터) 문제 수정하기
+
+- 교수님 기말 출제 안내(12/7 녹음) 기준: MF.1 시험 안내 → MF.2~MF.7 여섯 파트(LightGBM·K-Means·PCA·Q-learning·자전거·안전운전자) → MF.8 서술 총정리·녹음 교정본
+- 원본은 `tools/mlf_gen/f1.py ~ f8.py`(단원별 노트·문제), 공통 함수는 `tools/ml_gen/common.py`를 그대로 사용
+- 수정 후 `python3 tools/mlf_gen/build.py` → `data/lessons/chMF-1.js ~ chMF-8.js` 재생성
+
 ### 3-2 인공지능 수학 준비 (AI 챕터) 문제 수정하기
 
 - 원본은 `tools/ai_gen/notes.py`(노트) · `tools/ai_gen/qs.py`(문제), 수정 후 `python3 tools/ai_gen/build.py` → `data/lessons/chAI-1.js` 재생성

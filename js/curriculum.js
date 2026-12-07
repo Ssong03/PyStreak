@@ -35,6 +35,25 @@ export const CURRICULUM = [
     ],
   },
   {
+    // 머신러닝 기말: 교수님 출제 안내(12/7 녹음) 기준 6파트 + 안내 + 서술 총정리
+    // 문제 원본: tools/mlf_gen/f*.py → python3 tools/mlf_gen/build.py 로 data/lessons/chMF-*.js 재생성
+    id: "MF",
+    hideId: true,
+    title: "3-2 머신러닝 기말",
+    icon: "📝",
+    status: "locked",
+    units: [
+      { id: "MF.1", title: "시험 안내 — 운영·문제 형식·채점 규칙 (교수님 말씀)", status: "ready" },
+      { id: "MF.2", title: "① LightGBM — 파라미터 빈칸·과적합 판단·XGBoost 비교", status: "ready" },
+      { id: "MF.3", title: "② K-Means — KNN 비교·표준화·이너셔·실루엣·페르소나", status: "ready" },
+      { id: "MF.4", title: "③ PCA — 주성분 의미·직교·fit_transform vs transform·표준화", status: "ready" },
+      { id: "MF.5", title: "④ Q-learning — 벨만 방정식·학습률·할인율·탐험률·slippery", status: "ready" },
+      { id: "MF.6", title: "⑤ 프로젝트① 자전거 + RandomForest — RMSLE·누수·log1p/expm1·시간대", status: "ready" },
+      { id: "MF.7", title: "⑥ 프로젝트② 안전운전자 — ROC-AUC·Gini·임계값·혼동행렬·stratify", status: "ready" },
+      { id: "MF.8", title: "서술 총정리 — 공통 개념 · 교수님 말씀 원문(교정본)", status: "ready" },
+    ],
+  },
+  {
     // 시험 범위(9~14주차) 세부 공지 후 범위 밖 단원은 status: "locked"로 바꾸면 숨겨짐.
     // 문제 원본: tools/ml_gen/u*.py → python3 tools/ml_gen/build.py 로 data/lessons/chML-*.js 재생성
     id: "ML",
