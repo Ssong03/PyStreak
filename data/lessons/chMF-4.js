@@ -240,6 +240,149 @@ export default {
           "text": "척도가 다른 공간의 비율이라 '전이 더 높으니 더 좋다'고 판단하면 안 된다."
         }
       ]
+    },
+    {
+      "title": "보강① PCA 코드 전체 읽기 (오타 수정본)",
+      "blocks": [
+        {
+          "type": "code",
+          "code": "scaler = StandardScaler()\nX_train_scaled = scaler.fit_transform(X_train)   # Train: 기준 학습 + 변환\nX_test_scaled  = scaler.transform(X_test)         # Test: 학습한 기준으로 변환만\n\npca = PCA(n_components=400, svd_solver='randomized', random_state=100)\nX_train_pca = pca.fit_transform(X_train_scaled)   # Train: 주성분 축 학습 + 변환\nX_test_pca  = pca.transform(X_test_scaled)        # Test: 변환만\n\nprint(pca.explained_variance_ratio_.sum())        # 누적 설명분산비율\npca.components_                                   # 주성분을 만드는 가중치",
+          "lang": "python"
+        },
+        {
+          "type": "table",
+          "caption": "한 줄씩",
+          "headers": [
+            "코드",
+            "뜻"
+          ],
+          "rows": [
+            [
+              "n_components=400",
+              "원래 변수 4,296개 → 분산이 큰 순서의 주성분 400개만 남김 (변수 400개를 '고르는' 게 아님)"
+            ],
+            [
+              "svd_solver='randomized'",
+              "필요한 앞쪽 주성분만 근사로 빠르게 계산하는 방식. 해석은 그대로, 난수를 쓰므로 random_state로 고정"
+            ],
+            [
+              "fit_transform(Train)",
+              "Train에서만 축을 학습하고 변환"
+            ],
+            [
+              "transform(Test)",
+              "Train에서 찾은 축에 Test를 투영 — Test로 fit하면 누수"
+            ],
+            [
+              "explained_variance_ratio_.sum()",
+              "남긴 400개가 보존한 정보 비율 (실습 0.8159)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "보강② components_ 구성과 읽는 법",
+      "blocks": [
+        {
+          "type": "code",
+          "code": "pca.components_\n# 모양 (주성분 수, 원래 변수 수) — 행 = 주성분, 열 = 원래 변수\n# [[ 0.71,  0.71],   ← 0행: PC1 = 0.71×표준화 키 + 0.71×표준화 몸무게\n#  [-0.71,  0.71]]   ← 1행: PC2 = −0.71×키 + 0.71×몸무게\n\npc_loading = pd.DataFrame(pca.components_.T, index=customer_X.columns, columns=['PC1', 'PC2'])\npc_loading.assign(abs_loading=pc_loading['PC1'].abs()).sort_values('abs_loading', ascending=False).head()",
+          "lang": "python"
+        },
+        {
+          "type": "table",
+          "caption": "가중치 읽는 규칙",
+          "headers": [
+            "보는 것",
+            "뜻"
+          ],
+          "rows": [
+            [
+              "절댓값이 큰 변수",
+              "그 주성분을 주로 구성하는 변수 (부호는 축 방향)"
+            ],
+            [
+              "부호가 모두 같음",
+              "변수들이 함께 커지는 축 → 전체 크기·규모 (PC1)"
+            ],
+            [
+              "부호가 반대",
+              "한쪽이 크면 다른 쪽이 작은 대비 축 → 'A 중심 ↔ B 중심' (PC2)"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "점수 계산 (표준화 값을 넣음)",
+          "headers": [
+            "사람",
+            "키",
+            "몸무게",
+            "PC1",
+            "PC2"
+          ],
+          "rows": [
+            [
+              "큰 체격",
+              "+1",
+              "+1",
+              "1.42",
+              "0"
+            ],
+            [
+              "키 크고 마름",
+              "+1",
+              "−1",
+              "0",
+              "−1.42"
+            ]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "각 행의 제곱합 = 1, 서로 다른 행은 직교(내적 0) → 'PC2는 PC1과 직교'의 실체",
+            "components_(방향·고유벡터) / explained_variance_(축 위 분산·고유값) / explained_variance_ratio_(그 비율)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "보강③ 표준화 전후 설명분산 표 해석",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "실습 Quiz 3",
+          "headers": [
+            "입력",
+            "PC1",
+            "PC2",
+            "누적"
+          ],
+          "rows": [
+            [
+              "표준화 전",
+              "0.0724",
+              "0.0444",
+              "0.1167"
+            ],
+            [
+              "표준화 후",
+              "0.0499",
+              "0.0333",
+              "0.0832"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "설명분산비율 = 그 주성분의 분산 ÷ 전체 분산. 표준화 전에는 단위가 커서 분산이 큰 변수 몇 개가 전체 분산을 독차지해 PC1 비율이 높게 나온다. 예) 분산 100인 변수와 1인 변수 → PC1 비율 100/101 ≈ 99%, 표준화 후 1:1이면 50%."
+        },
+        {
+          "type": "key",
+          "text": "표준화 전의 높은 비율은 '정보를 잘 요약해서'가 아니라 '단위가 큰 변수가 PC를 지배해서'. 서로 다른 척도의 비율이라 직접 비교해 '전이 더 좋다'고 하면 안 된다."
+        }
+      ]
     }
   ],
   "questions": [
@@ -507,6 +650,153 @@ export default {
       "id": "MF.4-536885"
     },
     {
+      "type": "mcq",
+      "prompt": "[보강] 원래 변수 4,296개에 PCA(n_components=400)를 적용했을 때 components_의 모양은?",
+      "choices": [
+        "(400, 4296) — 행 = 주성분, 열 = 원래 변수",
+        "(4296, 400)",
+        "(400,)",
+        "(400, 400)"
+      ],
+      "answer": "(400, 4296) — 행 = 주성분, 열 = 원래 변수",
+      "explanation": "components_의 행 하나가 주성분 하나의 가중치 묶음이고, 열은 원래 변수입니다. .T로 뒤집으면 (변수, 주성분) 표가 되어 읽기 쉽습니다.",
+      "concept": "components_ = (주성분 수, 변수 수)",
+      "lang": "python",
+      "id": "MF.4-2ba787"
+    },
+    {
+      "type": "tf",
+      "prompt": "[보강] PCA(n_components=400)은 원래 변수 중 중요한 400개를 골라서 남기는 것이다.",
+      "answer": false,
+      "explanation": "각 주성분은 원래 변수 전체의 가중합으로 만든 새 변수입니다. 400개의 새 변수(PC1~PC400)를 남기고 나머지 주성분은 버리며, 보존한 정보는 explained_variance_ratio_.sum()으로 확인합니다.",
+      "concept": "주성분 = 새 변수(가중합), 변수 선택 아님",
+      "lang": "python",
+      "id": "MF.4-07d29c"
+    },
+    {
+      "type": "predict",
+      "prompt": "[강의 계산] 다음 코드의 출력은? (표준화한 키 +1, 몸무게 −1인 사람의 PC1·PC2 점수)",
+      "code": "w1 = [0.71, 0.71]\nw2 = [-0.71, 0.71]\nz = [1, -1]\nprint(round(sum(a * b for a, b in zip(w1, z)), 2), round(sum(a * b for a, b in zip(w2, z)), 2))",
+      "output": "0.0 -1.42",
+      "choices": [
+        "0.0 -1.42",
+        "1.42 0.0",
+        "0.0 1.42",
+        "-1.42 0.0"
+      ],
+      "answer": "0.0 -1.42",
+      "explanation": "PC1 = 0.71×1 + 0.71×(−1) = 0, PC2 = −0.71×1 + 0.71×(−1) = −1.42. 키 크고 마른 사람은 전체 체격(PC1)은 평균이고 체형 차이(PC2)가 큰 값으로 나타납니다.",
+      "concept": "주성분 점수 = 가중치 × 표준화 값의 합",
+      "lang": "python",
+      "id": "MF.4-ba432a"
+    },
+    {
+      "type": "predict",
+      "prompt": "[실습 Quiz 1] 다음 코드의 출력은? (고객 데이터 PC1~PC4의 설명분산비율로 누적값을 계산)",
+      "code": "ratio = [0.678877, 0.134967, 0.079103, 0.044032]\nprint([round(sum(ratio[:k]), 4) for k in (2, 3, 4)])",
+      "output": "[0.8138, 0.8929, 0.937]",
+      "choices": [
+        "[0.8138, 0.8929, 0.937]",
+        "[0.6789, 0.1350, 0.0791]",
+        "[0.9370, 0.8929, 0.8138]",
+        "[0.8138, 0.0791, 0.0440]"
+      ],
+      "answer": "[0.8138, 0.8929, 0.937]",
+      "explanation": "누적 설명분산은 앞에서부터 더한 값이라 주성분을 늘릴수록 커지지만 증가 폭(+0.0791, +0.0440)은 줄어듭니다. 실습 Quiz 1의 값과 같습니다(비율은 누적값의 차이로 복원).",
+      "concept": "주성분 ↑ → 누적 설명분산 ↑ (증가 폭은 감소)",
+      "lang": "python",
+      "id": "MF.4-7bdded"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[실습 Quiz 2] components_ 결과에서 PC2는 travel +0.6595, gas_transport −0.5444이다. 가장 알맞은 해석은?",
+      "choices": [
+        "두 변수의 부호가 반대이므로 '여행 소비가 큰 쪽 ↔ 교통·일상 소비가 큰 쪽'을 대비하는 축이다",
+        "두 변수가 함께 커지는 전체 소비 규모 축이다",
+        "gas_transport는 PC2에 영향이 없다",
+        "travel 한 변수만으로 만든 축이다"
+      ],
+      "answer": "두 변수의 부호가 반대이므로 '여행 소비가 큰 쪽 ↔ 교통·일상 소비가 큰 쪽'을 대비하는 축이다",
+      "explanation": "같은 부호로 큰 가중치가 모이면 '함께 커지는 규모 축'(PC1), 부호가 반대면 한쪽이 클 때 다른 쪽이 작아지는 대비 축입니다. 이름은 분석자가 근거 변수·부호를 보고 붙입니다.",
+      "concept": "부호 같음 = 규모 축 / 부호 반대 = 대비 축",
+      "lang": "python",
+      "id": "MF.4-dd6237"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] PCA 코드의 svd_solver='randomized'에 대한 설명으로 옳은 것은?",
+      "choices": [
+        "필요한 앞쪽 주성분만 근사로 빠르게 계산하는 방식으로, 결과 해석은 같고 속도만 다르다",
+        "주성분의 의미가 달라진다",
+        "표준화를 대신해 준다",
+        "주성분 개수를 자동으로 정한다"
+      ],
+      "answer": "필요한 앞쪽 주성분만 근사로 빠르게 계산하는 방식으로, 결과 해석은 같고 속도만 다르다",
+      "explanation": "변수가 4,296개인데 필요한 축은 400개뿐이라 전부 정확히 구하는 건 낭비입니다. 난수를 쓰므로 random_state를 고정해 재현성을 확보합니다. 시험에서는 '속도를 위한 계산 방식 옵션' 정도로 알면 됩니다.",
+      "concept": "svd_solver = 계산 방식(속도), 의미 불변",
+      "lang": "python",
+      "id": "MF.4-ff006f"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[실습 Quiz 3] 표준화 전 PC1 설명분산 0.0724, 표준화 후 0.0499이다. 옳은 해석은?",
+      "choices": [
+        "표준화 전에는 분산이 큰 변수가 주성분을 좌우해 비율이 높게 나온 것이므로, 서로 다른 척도라 '전이 더 좋다'고 판단할 수 없다",
+        "표준화 전이 정보를 더 잘 보존하므로 표준화하지 않는 게 좋다",
+        "표준화하면 성능이 떨어진다",
+        "두 값은 같아야 정상이다"
+      ],
+      "answer": "표준화 전에는 분산이 큰 변수가 주성분을 좌우해 비율이 높게 나온 것이므로, 서로 다른 척도라 '전이 더 좋다'고 판단할 수 없다",
+      "explanation": "설명분산비율은 PC 분산 ÷ 전체 분산입니다. 단위가 큰 변수가 전체 분산을 독차지하면 PC1 비율이 커 보이지만 착시입니다. 표준화 후에는 모든 변수가 같은 비중으로 참여합니다.",
+      "concept": "표준화 전 높은 비율 = 척도 착시",
+      "lang": "python",
+      "id": "MF.4-497962"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[실습 Quiz 4] pca.explained_variance_ratio_.sum()이 0.8159이다. 의미는?",
+      "choices": [
+        "남긴 주성분 400개가 원래 정보(분산)의 약 81.6%를 보존했다",
+        "분류 정확도가 81.6%다",
+        "변수 81.6%를 버렸다",
+        "주성분이 81개다"
+      ],
+      "answer": "남긴 주성분 400개가 원래 정보(분산)의 약 81.6%를 보존했다",
+      "explanation": "누적 설명분산비율은 정보 보존율이지 정확도가 아닙니다. 실습에서는 200개(0.7314)보다 400개가 정보는 더 많이 보존했지만 Accuracy는 200개가 약간 높았습니다.",
+      "concept": "누적 설명분산 = 정보 보존율 ≠ 정확도",
+      "lang": "python",
+      "id": "MF.4-73856b"
+    },
+    {
+      "type": "fill",
+      "prompt": "[실습 2.5] components_를 '행 = 원래 변수, 열 = 주성분' 표로 뒤집는 코드의 빈칸은?",
+      "code": "pc_loading = pd.DataFrame(pca.components_.____, index=customer_X.columns, columns=['PC1', 'PC2'])",
+      "answer": "T",
+      "acceptableAnswers": [
+        "T",
+        "transpose()"
+      ],
+      "explanation": "components_는 (주성분 수, 변수 수)라 .T(전치)로 뒤집으면 변수 이름이 행인 읽기 쉬운 표가 됩니다.",
+      "concept": ".T = 전치(행↔열)",
+      "lang": "python",
+      "id": "MF.4-cf5e2a"
+    },
+    {
+      "type": "essay",
+      "prompt": "[교수님 16:30] components_ 결과를 보고 PC1의 이름을 붙이고 근거를 쓰시오. (PC1: amt +0.3485, entertainment +0.3245, shopping +0.3205, 대부분 양수)",
+      "answer": "PC1은 amt, entertainment, shopping 등 대부분의 소비 변수에 같은 부호(양수)의 큰 가중치가 걸려 있다. 따라서 소비 항목이 함께 커지는 방향의 축이므로 '전체 소비 규모' 축이라 이름 붙인다. 모든 항목에서 많이 쓰는 고객은 PC1 점수가 크고, 적게 쓰는 고객은 작다. 이름은 분석자가 가중치의 절댓값과 부호를 근거로 붙이는 것이다.",
+      "keywords": [
+        "같은 부호|양수",
+        "가중치|절댓값",
+        "소비 규모|전체 소비",
+        "함께"
+      ],
+      "explanation": "교수님: PC1이 어떤 것으로 만들어졌는지 알아야 한다(16:30).",
+      "concept": "가중치 부호·크기 → 이름",
+      "lang": "python",
+      "id": "MF.4-61d118"
+    },
+    {
       "type": "code",
       "prompt": "주성분 3개로 PCA 객체를 만드는 한 줄을 입력하시오. (변수 이름 pca)",
       "answer": "pca = PCA(n_components=3)",
@@ -547,6 +837,25 @@ export default {
       "lang": "python",
       "check": "text",
       "id": "MF.4-ee2849"
+    },
+    {
+      "type": "code",
+      "prompt": "PC1을 만드는 원래 변수의 가중치(첫 번째 행)를 pc1_weights에 저장하는 한 줄을 입력하시오. (학습된 pca)",
+      "answer": "pc1_weights = pca.components_[0]",
+      "blocks": [
+        "pc1_weights =",
+        "pca.components_[0]"
+      ],
+      "distractors": [
+        "pca.components_[1]",
+        "pca.explained_variance_[0]",
+        "pca.transform("
+      ],
+      "explanation": "components_의 0행이 PC1, 1행이 PC2의 가중치입니다.",
+      "concept": "components_[0] = PC1 가중치",
+      "lang": "python",
+      "check": "text",
+      "id": "MF.4-e6b53b"
     }
   ]
 };

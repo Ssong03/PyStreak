@@ -420,6 +420,36 @@ export default {
       "concept": "에러 = 0점 → 무조건 실행",
       "lang": "python",
       "id": "MF.8-4005c2"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] '앞 오차를 뒤 트리가 보완한다'와 '트리를 어떤 순서로 키우느냐'를 올바르게 구분한 것은?",
+      "choices": [
+        "보완은 부스팅(XGBoost·LightGBM 공통), 키우는 순서는 Level-wise(XGBoost) vs Leaf-wise(LightGBM)",
+        "보완은 Leaf-wise, 키우는 순서는 부스팅",
+        "둘 다 배깅의 특징",
+        "RandomForest가 Leaf-wise로 보완한다"
+      ],
+      "answer": "보완은 부스팅(XGBoost·LightGBM 공통), 키우는 순서는 Level-wise(XGBoost) vs Leaf-wise(LightGBM)",
+      "explanation": "바깥 반복(트리를 쌓는 방식)은 부스팅이고 공통점, 안쪽(트리 하나를 키우는 순서)이 XGBoost와 LightGBM의 차이입니다. RandomForest는 배깅으로 독립 트리를 평균합니다.",
+      "concept": "트리 쌓기(부스팅/배깅) ≠ 트리 키우기(Level/Leaf)",
+      "lang": "python",
+      "id": "MF.8-959ee7"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] 표준화(StandardScaler)와 Z-score 피처의 관계로 옳은 것은?",
+      "choices": [
+        "계산식은 같지만 목적이 다르다 — 표준화는 변수 단위를 맞추는 전처리, Z-score 피처는 개인 기준 대비 이상 정도를 만드는 피처",
+        "서로 전혀 다른 식이다",
+        "Z-score는 K-Means에서만 쓴다",
+        "표준화는 데이터 누수를 만든다"
+      ],
+      "answer": "계산식은 같지만 목적이 다르다 — 표준화는 변수 단위를 맞추는 전처리, Z-score 피처는 개인 기준 대비 이상 정도를 만드는 피처",
+      "explanation": "둘 다 (값 − 평균) ÷ 표준편차입니다. 다만 K-Means·PCA의 표준화는 변수 전체의 단위를 맞추려는 것이고, LightGBM의 Z-score는 고객별(업종별) 평소 기준에서 벗어난 정도를 새 변수로 만드는 것입니다.",
+      "concept": "같은 식, 다른 목적",
+      "lang": "python",
+      "id": "MF.8-abcbba"
     }
   ]
 };

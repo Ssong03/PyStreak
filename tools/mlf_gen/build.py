@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "ml_gen"))
 from common import finalize  # noqa: E402
+from plus import PLUS  # noqa: E402  (보강 노트·문제: 단원별로 NOTE/Q 뒤에 이어 붙임)
 
 OUT = os.path.join(HERE, "..", "..", "data", "lessons")
 HEADER = ("// 자동 생성: tools/mlf_gen (python3 tools/mlf_gen/build.py)\n"
@@ -19,7 +20,8 @@ stats = []
 for name in UNITS:
     mod = importlib.import_module(name)
     n = mod.UNIT.split(".")[1]
-    stats.append(finalize(mod.UNIT, mod.TITLE, mod.NOTE, mod.Q, os.path.join(OUT, f"chMF-{n}.js"),
+    add_note, add_q = PLUS.get(mod.UNIT, ([], []))
+    stats.append(finalize(mod.UNIT, mod.TITLE, mod.NOTE + add_note, mod.Q + add_q, os.path.join(OUT, f"chMF-{n}.js"),
                           chapter_id="MF", header=HEADER))
 for s in stats:
     print(f"{s['unit']:6} {s['total']:3}문제 (직접 입력 {s['direct']}) {json.dumps(s['types'], ensure_ascii=False)}  {s['title']}")

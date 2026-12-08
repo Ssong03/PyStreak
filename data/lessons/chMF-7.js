@@ -148,6 +148,89 @@ export default {
           "text": "받은 노트북에는 실행값이 없다 → Quiz 1 표(0.50 / 0.10의 건수·정밀도·재현율)는 직접 돌려 채우기."
         }
       ]
+    },
+    {
+      "title": "보강① ROC 곡선과 AUC 정의",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "ROC 곡선 = 임계값을 1 → 0으로 바꿔 가며 (FPR, TPR) 점을 이은 곡선",
+          "headers": [
+            "축",
+            "식",
+            "뜻"
+          ],
+          "rows": [
+            [
+              "세로 TPR (= 재현율)",
+              "TP ÷ (TP + FN)",
+              "실제 청구자 중 잡아낸 비율"
+            ],
+            [
+              "가로 FPR",
+              "FP ÷ (FP + TN)",
+              "실제 미청구자 중 잘못 경보한 비율"
+            ]
+          ]
+        },
+        {
+          "type": "key",
+          "text": "AUC = ROC 곡선 아래 면적. 의미: 청구자 한 명과 미청구자 한 명을 무작위로 뽑았을 때 청구자에게 더 높은 확률을 줄 확률.\n0.5 = 무작위(대각선), 1.0 = 완벽. Normalized Gini = 2 × AUC − 1."
+        },
+        {
+          "type": "list",
+          "items": [
+            "임계값에 의존하지 않는다 (모든 임계값의 성능을 요약) → 0.5로 자르면 아무도 못 찾는 문제와 무관",
+            "TPR·FPR은 각자 자기 클래스 안의 비율이라 불균형(청구자 극소수)에도 둔감",
+            "한계: 순위만 본다 — 확률 값 자체의 정확도나 특정 임계값의 정밀도는 알려 주지 않음 → 혼동행렬·재현율·정밀도를 함께 본다"
+          ]
+        },
+        {
+          "type": "code",
+          "code": "fpr, tpr, thresholds = roc_curve(y_valid, claim_prob)   # ROC 곡선 좌표\nplt.plot(fpr, tpr); plt.plot([0, 1], [0, 1], '--')              # 대각선 = 무작위\nauc = roc_auc_score(y_valid, claim_prob)\ngini = 2 * auc - 1",
+          "lang": "python"
+        }
+      ]
+    },
+    {
+      "title": "보강② 혼동행렬 숫자 계산 — 정확도 착시",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "TN 9500 · FP 400 · FN 80 · TP 20 (청구자 100명 / 10,000명)",
+          "headers": [
+            "지표",
+            "식",
+            "값"
+          ],
+          "rows": [
+            [
+              "재현율",
+              "20 ÷ (20 + 80)",
+              "0.200"
+            ],
+            [
+              "정밀도",
+              "20 ÷ (20 + 400)",
+              "0.048"
+            ],
+            [
+              "FPR",
+              "400 ÷ (400 + 9500)",
+              "0.040"
+            ],
+            [
+              "정확도",
+              "(20 + 9500) ÷ 10,000",
+              "0.952"
+            ]
+          ]
+        },
+        {
+          "type": "warn",
+          "text": "정확도 95.2%인데 청구자는 20%밖에 못 찾았다 → 불균형에서 정확도는 착시."
+        }
+      ]
     }
   ],
   "questions": [
@@ -457,6 +540,121 @@ export default {
       "concept": "stratify + 확률 분류",
       "lang": "python",
       "id": "MF.7-fa2571"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[교수님 23:12] ROC 곡선의 가로축과 세로축은?",
+      "choices": [
+        "가로축 FPR(오경보 비율), 세로축 TPR(재현율)",
+        "가로축 TPR, 세로축 FPR",
+        "가로축 정밀도, 세로축 재현율",
+        "가로축 임계값, 세로축 정확도"
+      ],
+      "answer": "가로축 FPR(오경보 비율), 세로축 TPR(재현율)",
+      "explanation": "임계값을 바꿔 가며 (FPR, TPR) 점을 찍어 이은 것이 ROC 곡선이고, 곡선이 왼쪽 위에 가까울수록 좋습니다. TPR은 재현율과 같은 값입니다.",
+      "concept": "ROC = (FPR, TPR) 곡선",
+      "lang": "python",
+      "id": "MF.7-8f3d1f"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] ROC-AUC의 확률적 의미로 옳은 것은?",
+      "choices": [
+        "청구자 한 명과 미청구자 한 명을 무작위로 뽑았을 때 청구자에게 더 높은 확률을 줄 확률",
+        "예측이 맞은 비율",
+        "임계값 0.5에서의 재현율",
+        "청구자 중 찾아낸 비율"
+      ],
+      "answer": "청구자 한 명과 미청구자 한 명을 무작위로 뽑았을 때 청구자에게 더 높은 확률을 줄 확률",
+      "explanation": "AUC는 순위 능력을 재는 지표입니다. 0.5면 무작위, 1.0이면 항상 청구자가 더 높은 확률을 받습니다. 임계값과 무관해서 0.5 기준 판정의 문제를 피합니다.",
+      "concept": "AUC = 양성이 음성보다 높은 점수를 받을 확률",
+      "lang": "python",
+      "id": "MF.7-40c629"
+    },
+    {
+      "type": "predict",
+      "prompt": "[보강 계산] 다음 코드의 출력은? (청구자 2명·미청구자 3명의 예측 확률로 AUC를 쌍 비교로 계산)",
+      "code": "pos = [0.8, 0.4]          # 청구자의 예측 확률\nneg = [0.5, 0.3, 0.1]     # 미청구자의 예측 확률\nwins = sum(p > n for p in pos for n in neg)\nprint(round(wins / (len(pos) * len(neg)), 3))",
+      "output": "0.833",
+      "choices": [
+        "0.833",
+        "0.5",
+        "0.667",
+        "1.0"
+      ],
+      "answer": "0.833",
+      "explanation": "청구자-미청구자 6쌍 중 청구자 점수가 더 높은 쌍은 5쌍(0.8은 3쌍 모두, 0.4는 0.3·0.1에만 승리)이라 AUC = 5/6 ≈ 0.833입니다. Normalized Gini = 2 × 0.833 − 1 ≈ 0.667입니다.",
+      "concept": "AUC = 이기는 쌍 / 전체 쌍",
+      "lang": "python",
+      "id": "MF.7-af96db"
+    },
+    {
+      "type": "predict",
+      "prompt": "[보강 계산] 다음 코드의 출력은? (TN 9500, FP 400, FN 80, TP 20)",
+      "code": "tn, fp, fn, tp = 9500, 400, 80, 20\nprint('Recall:', round(tp / (tp + fn), 3))\nprint('Precision:', round(tp / (tp + fp), 3))\nprint('FPR:', round(fp / (fp + tn), 3))\nprint('Accuracy:', round((tp + tn) / (tn + fp + fn + tp), 3))",
+      "output": "Recall: 0.2\nPrecision: 0.048\nFPR: 0.04\nAccuracy: 0.952",
+      "choices": [
+        "Recall: 0.2\nPrecision: 0.048\nFPR: 0.04\nAccuracy: 0.952",
+        "Recall: 0.048\nPrecision: 0.2\nFPR: 0.04\nAccuracy: 0.952",
+        "Recall: 0.2\nPrecision: 0.048\nFPR: 0.952\nAccuracy: 0.04",
+        "Recall: 0.952\nPrecision: 0.2\nFPR: 0.048\nAccuracy: 0.04"
+      ],
+      "answer": "Recall: 0.2\nPrecision: 0.048\nFPR: 0.04\nAccuracy: 0.952",
+      "explanation": "정확도는 95.2%로 높지만 청구자 100명 중 20명만 찾아 재현율이 0.2, 청구로 예측한 420건 중 20건만 맞아 정밀도가 0.048입니다. 불균형 데이터에서 정확도 착시가 생기는 이유입니다.",
+      "concept": "재현율 = TP/(TP+FN), 정밀도 = TP/(TP+FP), FPR = FP/(FP+TN)",
+      "lang": "python",
+      "id": "MF.7-86bb88"
+    },
+    {
+      "type": "tf",
+      "prompt": "[교수님 23:12] 정확도가 95%이면 청구자를 잘 찾는 모델이다.",
+      "answer": false,
+      "explanation": "청구자가 1%대인 불균형 데이터에서는 전부 미청구로 찍어도 정확도가 99%에 가깝습니다. 위 계산처럼 정확도 95.2%인데 재현율이 0.2일 수 있어, ROC-AUC·재현율·혼동행렬로 평가해야 합니다.",
+      "concept": "불균형 → 정확도 착시",
+      "lang": "python",
+      "id": "MF.7-3dd374"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] 임계값을 0.5 → 0.1로 낮추면 ROC 곡선 위에서 어떻게 움직이는가?",
+      "choices": [
+        "더 많이 청구로 판정해 TPR(재현율)과 FPR이 함께 커지는 오른쪽 위로 이동한다 (곡선 자체와 AUC는 그대로)",
+        "곡선이 위로 올라가 AUC가 커진다",
+        "왼쪽 아래로 이동한다",
+        "곡선이 사라진다"
+      ],
+      "answer": "더 많이 청구로 판정해 TPR(재현율)과 FPR이 함께 커지는 오른쪽 위로 이동한다 (곡선 자체와 AUC는 그대로)",
+      "explanation": "ROC 곡선은 모든 임계값의 점을 이은 것이라 임계값을 바꾸는 것은 곡선 위의 다른 점을 고르는 일입니다. 낮추면 재현율은 오르지만 오경보(FPR)도 늘고, 곡선 모양과 AUC는 변하지 않습니다.",
+      "concept": "임계값 = ROC 곡선 위 점 선택",
+      "lang": "python",
+      "id": "MF.7-d024cf"
+    },
+    {
+      "type": "fill",
+      "prompt": "[교수님 23:12] ROC 곡선의 좌표(fpr, tpr, thresholds)를 구하는 함수의 빈칸은?",
+      "code": "fpr, tpr, thresholds = ____(y_valid, claim_prob)",
+      "answer": "roc_curve",
+      "explanation": "교수님: 지니계수를 판단하려면 ROC-AUC 그래프를 그려서 Normalized를 확인합니다(23:12). roc_curve로 좌표를 얻어 plot하고, roc_auc_score로 AUC를 구해 2×AUC−1로 변환합니다.",
+      "concept": "roc_curve(y, 확률) → (fpr, tpr, thresholds)",
+      "lang": "python",
+      "id": "MF.7-69a7ef"
+    },
+    {
+      "type": "essay",
+      "prompt": "[교수님 21:52] ROC-AUC가 무엇인지 설명하고, 이 문제에서 정확도 대신 쓰는 이유를 서술하시오.",
+      "answer": "ROC 곡선은 임계값을 바꿔 가며 TPR(재현율)과 FPR을 그린 곡선이고, AUC는 그 아래 면적으로 무작위로 뽑은 청구자가 미청구자보다 높은 확률을 받을 가능성을 뜻한다. 0.5는 무작위, 1에 가까울수록 좋다. 청구자가 극소수인 불균형 데이터라 전부 미청구로 예측해도 정확도가 매우 높게 나오는 정확도 착시가 생기지만, AUC는 임계값 하나에 의존하지 않고 클래스 비율에도 둔감해 청구 가능성이 높은 사람을 위로 올리는 순위 능력을 평가할 수 있다. 다만 순위만 보므로 임계값별 재현율·정밀도는 혼동행렬로 함께 확인한다.",
+      "keywords": [
+        "TPR|재현율",
+        "FPR",
+        "면적|아래",
+        "임계값",
+        "불균형|착시",
+        "순위"
+      ],
+      "explanation": "교수님이 안전운전자 평가를 ROC-AUC·Normalized Gini 두 가지라고 짚었습니다(21:52).",
+      "concept": "ROC(TPR-FPR) → AUC → 정확도 착시 회피",
+      "lang": "python",
+      "id": "MF.7-162bba"
     },
     {
       "type": "code",

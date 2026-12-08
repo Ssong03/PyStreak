@@ -98,6 +98,7 @@ python -m http.server 8000
 
 - 교수님 기말 출제 안내(12/7 녹음) 기준: MF.1 시험 안내 → MF.2~MF.7 여섯 파트(LightGBM·K-Means·PCA·Q-learning·자전거·안전운전자) → MF.8 서술 총정리·녹음 교정본
 - 원본은 `tools/mlf_gen/f1.py ~ f8.py`(단원별 노트·문제), 공통 함수는 `tools/ml_gen/common.py`를 그대로 사용
+- 보강 노트·문제(부스팅 갱신식·g/Gain·ROC-AUC·components_ 등)는 `tools/mlf_gen/plus.py`에 단원별로 모아 두고, 빌드 때 각 단원 뒤에 이어 붙임
 - 수정 후 `python3 tools/mlf_gen/build.py` → `data/lessons/chMF-1.js ~ chMF-8.js` 재생성
 
 ### 3-2 인공지능 수학 준비 (AI 챕터) 문제 수정하기

@@ -276,6 +276,209 @@ export default {
           "text": "Z-score가 크다고 반드시 사기는 아님 → 모델이 참고할 단서 (강의)"
         }
       ]
+    },
+    {
+      "title": "보강① 부스팅 학습 흐름과 학습률",
+      "blocks": [
+        {
+          "type": "key",
+          "text": "바깥 반복 = 부스팅(트리를 순서대로 쌓음)  /  안쪽 반복 = 트리 하나를 Leaf-wise로 키움\n새 점수 F = 이전 점수 F + 학습률 × (새 트리 출력)"
+        },
+        {
+          "type": "math",
+          "tex": "F_m(x)=F_{m-1}(x)+\\eta\\,h_m(x),\\qquad p=\\sigma(F_m)=\\frac{1}{1+e^{-F_m}}"
+        },
+        {
+          "type": "list",
+          "items": [
+            "① 초기 예측 → ② 오차 g = p − y 계산 → ③ 오차를 줄이는 트리 1개 생성(Gain 최대 리프부터) → ④ 출력 × 학습률을 점수 F에 더함 → ⑤ 새 p로 오차를 다시 계산해 다음 트리",
+            "트리 2는 처음 데이터가 아니라 '트리 1이 남긴 오차'를 맞히도록 만든다 = 앞 오차가 뒤 트리에 반영",
+            "학습률로 보정값을 일부만 반영하는 것을 shrinkage(축소)라 한다. XGBoost의 eta와 같은 값 — 갱신식도 동일"
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "이상거래 1건 (초기 p = 0.20, F = −1.39), 트리 1의 리프 값 +5.00",
+          "headers": [
+            "learning_rate",
+            "반영 폭",
+            "새 점수 F",
+            "새 확률 p"
+          ],
+          "rows": [
+            [
+              "1.0",
+              "+5.00",
+              "3.61",
+              "0.97 (한 번에 확 뜀)"
+            ],
+            [
+              "0.1",
+              "+0.50",
+              "−0.89",
+              "0.29 (조금만 이동)"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "강의 표: 초기 0.01 → 트리 1(+1.50) → 트리 2(+1.20) … 트리 5개째에 0.57로 0.5를 넘어 이상거래(1). 잔차가 줄수록 보정폭도 작아진다."
+        },
+        {
+          "type": "warn",
+          "text": "보정값은 확률이 아니라 점수(로짓)에 더한다. 시그모이드를 거쳐야 확률이 된다."
+        }
+      ]
+    },
+    {
+      "title": "보강② g = p − y 와 Gain 직관",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "g의 부호 (현재 p = 0.20, 곡률 h = p(1−p) = 0.16)",
+          "headers": [
+            "상황",
+            "y",
+            "g = p − y",
+            "뜻"
+          ],
+          "rows": [
+            [
+              "이상거래인데 낮게 예측",
+              "1",
+              "−0.8",
+              "g < 0 → 확률을 올려야 함 ↑"
+            ],
+            [
+              "정상거래인데 높게 예측",
+              "0",
+              "+0.2",
+              "g > 0 → 확률을 내려야 함 ↓"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "6건(이상 2·정상 4)을 두 질문으로 나눈 Gain  (그룹 점수 = G² ÷ (거래 수 × 0.16))",
+          "headers": [
+            "질문",
+            "왼쪽 G, 건수",
+            "오른쪽 G, 건수",
+            "Gain"
+          ],
+          "rows": [
+            [
+              "A: 이상 2 | 정상 4",
+              "−1.6, 2건 → 8",
+              "+0.8, 4건 → 1",
+              "8 + 1 − 2/3 = 8.33"
+            ],
+            [
+              "B: (이상1+정상2) | (이상1+정상2)",
+              "−0.4, 3건 → 1/3",
+              "−0.4, 3건 → 1/3",
+              "1/3 + 1/3 − 2/3 = 0"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "리프 값과 확률 변화  w* = −G ÷ (거래 수 × 0.16), 학습률 0.1",
+          "headers": [
+            "그룹",
+            "w*",
+            "η·w*",
+            "확률"
+          ],
+          "rows": [
+            [
+              "왼쪽(이상)",
+              "+5.00",
+              "+0.50",
+              "0.20 → 0.29 ↑"
+            ],
+            [
+              "오른쪽(정상)",
+              "−1.25",
+              "−0.125",
+              "0.20 → 0.18 ↓"
+            ]
+          ]
+        },
+        {
+          "type": "key",
+          "text": "직관: 오차 방향(부호)이 같은 거래끼리 묶으면 G가 커져 Gain ↑, 섞이면 서로 상쇄돼 Gain ≈ 0.\n트리 = Gain이 가장 큰(오차 방향을 깔끔하게 가르는) 질문을 고르는 장치."
+        }
+      ]
+    },
+    {
+      "title": "보강③ predict_proba(X)[:, 1] 구조",
+      "blocks": [
+        {
+          "type": "code",
+          "code": "model_1.predict_proba(X_test)\n# 모양 (샘플 수, 2)\n# [[0.98, 0.02],   ← 1번 거래: [정상(0) 확률, 이상(1) 확률]\n#  [0.31, 0.69],\n#  ...]\nproba_1 = model_1.predict_proba(X_test)[:, 1]   # ':' = 모든 행, 1 = 1번 열 → 이상거래 확률만",
+          "lang": "python"
+        },
+        {
+          "type": "list",
+          "items": [
+            "열 순서는 model.classes_ = [0, 1] — 0번 열 정상, 1번 열 이상거래. 한 행의 합은 1",
+            "roc_auc_score(y, 점수)의 '점수'는 양성(1)일 확률이어야 하므로 [:, 1]. [:, 0]을 넣으면 AUC가 뒤집혀 1 − AUC",
+            "model_1은 LightGBM 모델 이름이라 components_ 같은 PCA 속성은 없다 (PCA 객체의 속성)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "보강④ 파라미터 쓰임·효과 한눈에",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "LightGBM",
+          "headers": [
+            "파라미터",
+            "쓰는 때",
+            "키우면",
+            "줄이면"
+          ],
+          "rows": [
+            [
+              "learning_rate",
+              "성능·안정성 균형 조절",
+              "빠르지만 흔들림·과적합",
+              "느리지만 정교 (트리 더 필요)"
+            ],
+            [
+              "n_estimators",
+              "보정 반복 횟수",
+              "Train ↑, 과하면 과적합",
+              "덜 학습(과소적합)"
+            ],
+            [
+              "num_leaves",
+              "복잡도 조절 (핵심)",
+              "잘게 나뉨 → 과적합 위험",
+              "단순 → 과소적합 위험"
+            ],
+            [
+              "max_depth",
+              "깊이 상한(안전장치)",
+              "복잡",
+              "단순·과적합 억제"
+            ],
+            [
+              "min_child_samples",
+              "작은 데이터 과적합일 때",
+              "작은 리프 금지 → 과적합 억제",
+              "작은 리프 허용 → 과적합 위험"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "text": "작은 데이터에서 과적합이면: min_child_samples ↑ · num_leaves ↓ · max_depth ↓ · learning_rate ↓(+ n_estimators ↑)"
+        }
+      ]
     }
   ],
   "questions": [
@@ -592,6 +795,214 @@ export default {
       "id": "MF.2-cac2ba"
     },
     {
+      "type": "mcq",
+      "prompt": "[보강] 부스팅 갱신식 F_m = F_{m−1} + η·h_m 에서 η(learning_rate)의 역할로 옳은 것은?",
+      "choices": [
+        "새 트리가 제안한 보정값을 얼마만큼 반영해 점수 F에 더할지 정하는 비율",
+        "트리의 최대 리프 수",
+        "트리 한 개의 깊이 상한",
+        "학습 데이터에서 뽑는 샘플 비율"
+      ],
+      "answer": "새 트리가 제안한 보정값을 얼마만큼 반영해 점수 F에 더할지 정하는 비율",
+      "explanation": "η가 작으면 한 트리의 영향이 작아 여러 트리가 나눠서 천천히 보정(shrinkage)하므로 안정적이고, 대신 트리가 더 많이 필요합니다. 크면 빠르지만 한 트리의 실수가 크게 반영돼 과적합하기 쉽습니다.",
+      "concept": "학습률 = 새 트리 반영 비율(shrinkage)",
+      "lang": "python",
+      "id": "MF.2-87bd1e"
+    },
+    {
+      "type": "predict",
+      "prompt": "[강의 계산] 다음 코드의 출력은? (초기 점수 F = −1.39, 새 트리의 리프 값 +5.0)",
+      "code": "F = -1.39\nleaf_value = 5.0\nfor lr in [1.0, 0.1]:\n    print(lr, round(F + lr * leaf_value, 2))",
+      "output": "1.0 3.61\n0.1 -0.89",
+      "choices": [
+        "1.0 3.61\n0.1 -0.89",
+        "1.0 5.0\n0.1 0.5",
+        "1.0 3.61\n0.1 3.11",
+        "1.0 -0.89\n0.1 3.61"
+      ],
+      "answer": "1.0 3.61\n0.1 -0.89",
+      "explanation": "학습률 1.0이면 보정값 +5.0을 전부 반영해 F = 3.61(확률 약 0.97), 0.1이면 +0.5만 반영해 F = −0.89(확률 약 0.29)입니다. 학습률이 작을수록 한 번에 조금씩 움직입니다.",
+      "concept": "F_new = F_old + 학습률 × 트리 출력",
+      "lang": "python",
+      "id": "MF.2-18cca7"
+    },
+    {
+      "type": "fill",
+      "prompt": "[보강] 부스팅 갱신식의 빈칸에 들어갈 파라미터 이름은?",
+      "code": "F = F + ____ * tree_output      # 새 트리 출력을 일부만 반영해 점수에 더함",
+      "answer": "learning_rate",
+      "acceptableAnswers": [
+        "eta",
+        "lr",
+        "learning_rate",
+        "η"
+      ],
+      "explanation": "XGBoost에서는 같은 값을 eta(또는 learning_rate)라고 부릅니다. 갱신식은 XGBoost와 LightGBM이 동일합니다.",
+      "concept": "learning_rate(η) = 새 트리 반영 비율",
+      "lang": "python",
+      "id": "MF.2-d27e6c"
+    },
+    {
+      "type": "predict",
+      "prompt": "[강의 계산] 다음 코드의 출력은? (현재 예측확률 p = 0.20)",
+      "code": "p = 0.20\nfor y in [1, 0]:\n    print(y, round(p - y, 1))",
+      "output": "1 -0.8\n0 0.2",
+      "choices": [
+        "1 -0.8\n0 0.2",
+        "1 0.8\n0 -0.2",
+        "1 -0.2\n0 0.8",
+        "1 0.2\n0 -0.8"
+      ],
+      "answer": "1 -0.8\n0 0.2",
+      "explanation": "g = p − y. 이상거래(y=1)는 0.2 − 1 = −0.8로 g < 0이라 확률을 올려야 하고, 정상거래(y=0)는 0.2 − 0 = +0.2로 g > 0이라 확률을 내려야 합니다. 이상거래를 놓친 쪽의 |g|가 훨씬 큽니다.",
+      "concept": "g = p − y: g<0 → 올려야, g>0 → 내려야",
+      "lang": "python",
+      "id": "MF.2-cc408b"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] g = p − y 에서 g < 0 인 거래에 대한 설명으로 옳은 것은?",
+      "choices": [
+        "실제로는 이상거래(1)인데 예측확률이 낮아, 다음 트리가 확률을 올리는 방향으로 보정한다",
+        "실제로는 정상거래인데 예측확률이 높아 확률을 내려야 한다",
+        "예측이 완벽히 맞은 거래다",
+        "학습에서 제외되는 거래다"
+      ],
+      "answer": "실제로는 이상거래(1)인데 예측확률이 낮아, 다음 트리가 확률을 올리는 방향으로 보정한다",
+      "explanation": "g < 0은 p < y, 즉 부족하게 예측했다는 뜻이라 점수를 올려야 합니다. 반대로 g > 0은 넘치게 예측해 내려야 합니다. |g|가 클수록 많이 틀린 거래입니다.",
+      "concept": "g의 부호 = 고칠 방향(반대 부호로 보정)",
+      "lang": "python",
+      "id": "MF.2-390e9a"
+    },
+    {
+      "type": "predict",
+      "prompt": "[강의 계산] 다음 코드의 출력은? (6건: 이상 2·정상 4, 모두 p = 0.20 → 곡률 0.16)",
+      "code": "def score(G, n):\n    return G**2 / (n * 0.16)\n\nprint(round(score(-1.6, 2) + score(0.8, 4) - score(-0.8, 6), 2))   # 질문 A\nprint(round(score(-0.4, 3) * 2 - score(-0.8, 6), 2))                 # 질문 B",
+      "output": "8.33\n0.0",
+      "choices": [
+        "8.33\n0.0",
+        "9.0\n0.67",
+        "8.33\n0.67",
+        "0.0\n8.33"
+      ],
+      "answer": "8.33\n0.0",
+      "explanation": "질문 A는 이상(G=−1.6)과 정상(G=+0.8)이 깔끔히 갈려 8 + 1 − 2/3 = 8.33입니다. 질문 B는 양쪽에 이상·정상이 섞여 G가 상쇄돼 1/3 + 1/3 − 2/3 = 0입니다. 그래서 트리는 질문 A를 고릅니다.",
+      "concept": "Gain = 왼쪽 점수 + 오른쪽 점수 − 부모 점수",
+      "lang": "python",
+      "id": "MF.2-5e5408"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[강의] 분할 후보 중 Gain이 가장 큰 질문을 고르는 직관으로 옳은 것은?",
+      "choices": [
+        "오차 방향(g의 부호)이 같은 거래끼리 한 그룹에 모이면 G가 커져 Gain이 크다",
+        "그룹의 거래 수가 같을수록 Gain이 크다",
+        "이상거래와 정상거래가 섞일수록 Gain이 크다",
+        "리프 수가 많을수록 Gain이 크다"
+      ],
+      "answer": "오차 방향(g의 부호)이 같은 거래끼리 한 그룹에 모이면 G가 커져 Gain이 크다",
+      "explanation": "그룹 점수가 G²이라 같은 부호의 g가 더해지면 커지고, 부호가 다른 g가 섞이면 상쇄돼 작아집니다. 같은 방향끼리 묶으면 한 번에 같은 방향으로 보정할 수 있기 때문입니다.",
+      "concept": "Gain ↑ = 오차 방향이 같은 것끼리 묶임",
+      "lang": "python",
+      "id": "MF.2-2c8594"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] model_1.predict_proba(X_test)의 반환 모양과 [:, 1]이 가리키는 것은?",
+      "choices": [
+        "(샘플 수, 2) 배열이고, [:, 1]은 모든 거래의 이상거래(1) 확률이다",
+        "(샘플 수,) 배열이고, [:, 1]은 두 번째 거래의 확률이다",
+        "(2, 샘플 수) 배열이고, [:, 1]은 정상 확률이다",
+        "0/1 판정값 배열이다"
+      ],
+      "answer": "(샘플 수, 2) 배열이고, [:, 1]은 모든 거래의 이상거래(1) 확률이다",
+      "explanation": "열 0은 정상(0) 확률, 열 1은 이상거래(1) 확률이고 한 행의 합은 1입니다. ':'는 모든 행, 1은 1번 열을 뜻합니다.",
+      "concept": "predict_proba = (n, 2) → [:, 1] = 양성 확률",
+      "lang": "python",
+      "id": "MF.2-93c45e"
+    },
+    {
+      "type": "tf",
+      "prompt": "[보강] LightGBM의 Leaf-wise는 첫 번째 트리는 일반 방식으로 만들고 두 번째 트리부터 적용한다.",
+      "answer": false,
+      "explanation": "Leaf-wise는 트리 하나를 키우는 방법이라 모든 트리에 똑같이 적용됩니다. 트리들을 순서대로 쌓는 것은 부스팅이고, 각 트리 안에서 Gain이 최대인 리프부터 쪼개는 것이 Leaf-wise입니다.",
+      "concept": "바깥 = 부스팅(트리 쌓기) / 안쪽 = Leaf-wise(트리 하나 키우기)",
+      "lang": "python",
+      "id": "MF.2-ce4b4d"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] XGBoost와 LightGBM의 갱신식(F_m = F_{m−1} + η·h_m)에 대한 설명으로 옳은 것은?",
+      "choices": [
+        "둘 다 같은 부스팅 갱신식을 쓰고, 차이는 h_m(트리)을 만드는 방식(Level-wise vs Leaf-wise 등)이다",
+        "XGBoost만 학습률을 쓴다",
+        "LightGBM은 이전 트리를 쓰지 않는다",
+        "둘의 갱신식은 완전히 다르다"
+      ],
+      "answer": "둘 다 같은 부스팅 갱신식을 쓰고, 차이는 h_m(트리)을 만드는 방식(Level-wise vs Leaf-wise 등)이다",
+      "explanation": "둘 다 기울기·곡률(g, h)로 트리를 만들고 η를 곱해 누적합니다. 학습률 이름만 XGBoost eta / LightGBM learning_rate입니다. 차이는 트리를 키우는 방식과 속도 기법(히스토그램·GOSS·EFB)입니다.",
+      "concept": "공통 = 부스팅 갱신식 / 차이 = 트리 성장 방식",
+      "lang": "python",
+      "id": "MF.2-9a0ed4"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[강의] 작은 데이터에서 LightGBM이 과적합될 때 조정 방향으로 알맞은 것은?",
+      "choices": [
+        "min_child_samples ↑, num_leaves ↓, max_depth ↓ 로 트리를 단순하게 제한한다",
+        "num_leaves ↑, min_child_samples ↓ 로 더 복잡하게 만든다",
+        "n_estimators를 1로 줄인다",
+        "learning_rate를 1.0으로 올린다"
+      ],
+      "answer": "min_child_samples ↑, num_leaves ↓, max_depth ↓ 로 트리를 단순하게 제한한다",
+      "explanation": "Leaf-wise는 한쪽으로 깊어져 작은 데이터에서 과적합되기 쉽습니다. 작은 리프를 금지하고 리프 수·깊이를 줄이면 Train−Test 차이가 줄어듭니다.",
+      "concept": "과적합 억제 = 복잡도 제한(leaves·depth·min_child_samples)",
+      "lang": "python",
+      "id": "MF.2-dffd23"
+    },
+    {
+      "type": "mcq",
+      "prompt": "[보강] 거래가 1건뿐인 (고객, 업종) 그룹에 agg(['mean','std'])를 적용하면 std 값은?",
+      "choices": [
+        "NaN (표본이 1개면 표준편차를 계산할 수 없다)",
+        "0",
+        "그 거래의 금액",
+        "1"
+      ],
+      "answer": "NaN (표본이 1개면 표준편차를 계산할 수 없다)",
+      "explanation": "표본 표준편차는 n − 1로 나누므로 거래가 1건이면 정의되지 않아 NaN이고, 그 거래의 Z-score도 NaN이 됩니다.",
+      "concept": "groupby+agg: 1건 그룹 std = NaN",
+      "lang": "python",
+      "id": "MF.2-3eea87"
+    },
+    {
+      "type": "fill",
+      "prompt": "[실습 3.1] 고객 × 업종별 평균·표준편차 표를 만드는 groupby의 빈칸은? (cat_z_score용)",
+      "code": "amt_info = reference_data.groupby(['cc_num', '____'])['amt'].agg(['mean', 'std']).reset_index()",
+      "answer": "category",
+      "explanation": "groupby에 열 두 개를 리스트로 주면 (고객, 업종)이 같은 행끼리 묶입니다. 이후 merge도 on=['cc_num', 'category']로 해야 합니다. 고객별 amt_z_score는 'cc_num' 하나만 줍니다.",
+      "concept": "groupby 기준 열 = Z-score 기준 단위",
+      "lang": "python",
+      "id": "MF.2-379a5d"
+    },
+    {
+      "type": "essay",
+      "prompt": "[보강] 부스팅이 어떻게 학습되는지 학습률과 함께 서술하시오. (LightGBM 분류)",
+      "answer": "먼저 모든 거래에 같은 초기 점수를 주고, 현재 확률로 오차 g = p − y를 계산한다. 오차 방향이 같은 거래끼리 묶이도록 Gain이 가장 큰 리프부터 나누는 Leaf-wise 트리를 하나 만들고, 그 트리의 출력에 학습률 η를 곱해 기존 점수에 더한다(F_m = F_{m−1} + η·h_m). 새 확률로 오차를 다시 계산해 다음 트리가 그 오차를 보완하며, 이를 n_estimators번 반복한 뒤 점수를 시그모이드로 확률로 바꾼다. 학습률이 작으면 한 번에 조금씩만 반영해 안정적이지만 더 많은 트리가 필요하고, 크면 빠르지만 흔들리거나 과적합하기 쉽다.",
+      "keywords": [
+        "오차|g|잔차",
+        "학습률|η",
+        "누적|순차|F_m",
+        "Leaf-wise|Gain",
+        "n_estimators|트리 개수",
+        "시그모이드|확률"
+      ],
+      "explanation": "XGBoost와 공통점(부스팅 원리)을 묻는 서술의 뼈대가 됩니다.",
+      "concept": "초기값 → 오차 → 트리 → η 반영 → 반복",
+      "lang": "python",
+      "id": "MF.2-158d29"
+    },
+    {
       "type": "code",
       "prompt": "이상거래(1) 확률을 proba에 저장하는 한 줄을 입력하시오. (모델 이름 model, 입력 X_test)",
       "answer": "proba = model.predict_proba(X_test)[:, 1]",
@@ -639,6 +1050,28 @@ export default {
       "lang": "python",
       "check": "text",
       "id": "MF.2-0a350b"
+    },
+    {
+      "type": "code",
+      "prompt": "Z-score용 기준표를 만드는 한 줄을 입력하시오. (reference_data를 고객 cc_num별로 묶어 amt의 평균·표준편차를 구하고 인덱스 해제, 변수 이름 amt_info)",
+      "answer": "amt_info = reference_data.groupby('cc_num')['amt'].agg(['mean', 'std']).reset_index()",
+      "blocks": [
+        "amt_info =",
+        "reference_data.groupby(",
+        "'cc_num'",
+        ")",
+        "['amt'].agg(['mean', 'std']).reset_index()"
+      ],
+      "distractors": [
+        "groupby('amt')",
+        ".mean()",
+        ".reset_index"
+      ],
+      "explanation": "groupby → 열 선택 → agg → reset_index 순서입니다. reset_index로 cc_num을 일반 열로 되돌려야 merge할 수 있습니다.",
+      "concept": "groupby().agg().reset_index()",
+      "lang": "python",
+      "check": "text",
+      "id": "MF.2-a058a5"
     }
   ]
 };
